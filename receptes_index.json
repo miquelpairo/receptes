@@ -1,5 +1,5 @@
 {
-  "total": 125,
+  "total": 126,
   "recipes": [
     {
       "name": "Ajoblanco de remolatxa",
@@ -395,6 +395,33 @@
         "Miki"
       ],
       "added": "2026-10-18"
+    },
+    {
+      "id": "brioix-recepta-basica-adaptada-a-kitchenaid-i-llevat-sec",
+      "name": "Brioix (Recepta bàsica adaptada a KitchenAid i llevat sec)",
+      "source": "Web",
+      "ingredients": [
+        "500 g de farina de gran força",
+        "10 g de sal",
+        "100 g de sucre",
+        "150 g d'ou (3 unitats), preferiblement freds",
+        "100 g de mantega freda de la nevera, tallada a daus petits",
+        "100 g de massa de brioix fermentada (opcional)",
+        "120–130 ml d'aigua aproximadament",
+        "13–14 g de llevat sec de flequer (o 10–11 g si prefereixes una fermentació una mica més lenta i aromàtica; equival a 40 g de llevat fresc)",
+        "Ratlladura d'1 llimona",
+        "Ratlladura d'1 taronja",
+        "½ culleradeta rasa de canyella en pols",
+        "Per pintar: 1 ou batut amb una mica de sal"
+      ],
+      "instructions": "1. Preparació prèvia: Talla la mantega a daus petits i reserva-la a la nevera. Reserva 30–40 ml de l'aigua total de la recepta (tèbia) i dissol-hi el llevat sec 5–10 minuts abans d'incorporar-lo, fins que no quedin grumolls.\n2. Integració inicial (KitchenAid amb ganxo — 2–3 min a vel. 1): Posa al bol tots els ingredients excepte la mantega, el llevat i l'aigua reservada. Barreja fins que no quedi farina seca i es formi una massa força dura.\n3. Desenvolupament del gluten (8–10 min a vel. 2): Amassa fins que la massa agafi cos, quedi més llisa i comenci a recollir-se al voltant del ganxo.\n4. Incorporació de la mantega (10–12 min a vel. 2): Afegeix la mantega freda en 3 o 4 tandes, sense tirar la següent fins que l'anterior s'hagi integrat bé. Si la massa puja pel ganxo, atura la màquina i baixa-la amb una espàtula.\n5. Llevat i acabat (5–8 min a vel. 2): Baixa a velocitat 1 un moment per afegir el llevat dissolt en l'aigua reservada i torna a velocitat 2. Amassa fins que la massa quedi molt fina, elàstica i es desenganxi completament de les parets del bol. (Nota: si el motor o la massa s'escalfen per sobre de 24–26 °C, fes una pausa de 10–15 minuts a la nevera i reprèn l'amassat).\n6. Primer repòs en fred: Forma una bola amb la massa, posa-la en un bol untat amb oli d'oliva, tapa-la amb film transparent i deixa-la reposar 1 hora a la nevera.\n7. Divisió i bolejat: Bolca la massa sobre el taulell, divideix-la en peces del pes desitjat i treballa-les lleugerament fins a formar boles llises i uniformes. Col·loca-les en una safata lleugerament oliada, tapa-les amb film transparent i reserva-les 30 minuts a la nevera.\n8. Format i fermentació: Dona forma a les peces. Pinta-les amb ou batut amb una mica de sal (la sal aporta més brillantor). Deixa fermentar els brioixos en un lloc càlid i protegit de corrents d'aire fins que pràcticament doblin el volum inicial.\n9. Fornejat: Preescalfa el forn a 210 °C. Quan les peces gairebé hagin doblat el volum, torna-les a pintar amb ou amb molt de compte per no desinflar-les i decora-les al gust. Enforna entre 8 i 15 minuts (segons el pes de les peces, o una mica més si van farcides) fins que estiguin ben daurades.",
+      "tags": [
+        "Internacional",
+        "Rebosteria",
+        "Vegetarià",
+        "Miki"
+      ],
+      "added": "2026-11-22"
     },
     {
       "id": "bunyols-de-bacalla",
