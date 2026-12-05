@@ -1,5 +1,5 @@
 {
-  "total": 127,
+  "total": 128,
   "recipes": [
     {
       "name": "Ajoblanco de remolatxa",
@@ -422,6 +422,27 @@
         "Miki"
       ],
       "added": "2026-11-22"
+    },
+    {
+      "id": "brownie-de-la-gemma",
+      "name": "Brownie de la Gemma",
+      "source": "Web",
+      "ingredients": [
+        "322,5 g de mantega",
+        "375 g de xocolata",
+        "261,25 g d'ous",
+        "156,25 g de sucre moscarado",
+        "165 g de sucre",
+        "173,75 g de farina",
+        "10 g d'impulsor"
+      ],
+      "instructions": "Es fon la xocolata amb la mantega.\nEs barreja els ous amb els sucres. S'afegeix la farina i l'impulsor.\nA la mescla de farina, ous i sucre, s'afegeix la xocolata desfeta en la mantega.\nEs posa a un motlle i al forn a 120º durant aprox. 50 min.",
+      "tags": [
+        "Internacional",
+        "Postres",
+        "Vegetarià"
+      ],
+      "added": "2026-12-05"
     },
     {
       "id": "bunyols-de-bacalla",
