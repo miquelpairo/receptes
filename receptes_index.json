@@ -1,5 +1,5 @@
 {
-  "total": 128,
+  "total": 129,
   "recipes": [
     {
       "name": "Ajoblanco de remolatxa",
@@ -1770,6 +1770,24 @@
         "Miki"
       ],
       "added": "2026-10-11"
+    },
+    {
+      "id": "orada-a-la-sal",
+      "name": "Orada a la sal",
+      "source": "Web",
+      "ingredients": [
+        "1 orada d'1,5 kg",
+        "1 kg aprox. de sal gruixuda",
+        "aigua"
+      ],
+      "instructions": "Demaneu a la peixateria que us treguin les tripes, però no les escates.\nRenteu bé el peix.\nPrepareu una safata de forn amb una capa de sal d'un centímetre de gruix a la part inferior.\nCol·loqueu-hi a sobre el peix i cobriu-lo totalment amb una generosa capa de sal.\nEsquitxeu la sal amb aigua per ajudar a solidificar-la al forn i fer crosta.\nEnforneu-ho a temperatura alta (200-220 graus) durant uns 20-25 minuts.\nPassat aquest temps, retireu el peix del forn i trenqueu la crosta de sal amb cura.\nRetireu tota la sal i extreieu els filets de peix amb compte de no agafar espines ni la sal del voltant.\nServiu-ho immediatament ben calent.",
+      "tags": [
+        "Català",
+        "Principal",
+        "Peix",
+        "Miki"
+      ],
+      "added": "2026-12-06"
     },
     {
       "name": "Pa d'espelta amb nous i figues",
