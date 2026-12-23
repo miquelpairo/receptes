@@ -89,6 +89,9 @@ function processInbox() {
         const rec = parseRecipe_(text);
         validateRecipe_(rec, index.taxonomy);
 
+        const url = normalizeUrl_(rec.url);
+        if (url) rec.url = url; else delete rec.url;
+
         rec.id = slugify_(rec.name);
         rec.source = rec.source || 'Gemini';
         rec.added = today;
@@ -172,6 +175,16 @@ function validateRecipe_(rec, taxonomy) {
   if (!Array.isArray(rec.tags) || rec.tags.length === 0)
     throw new Error('Falten "tags".');
   validateTags_(rec.tags, taxonomy);
+}
+
+// Enllaç opcional a la recepta original. Retorna '' si és buit; error si no és http(s).
+function normalizeUrl_(value) {
+  let u = String(value == null ? '' : value).trim();
+  if (!u) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  if (u.length > 2000 || !/^https?:\/\/[^\s<>"\/]+\.[^\s<>"]+$/i.test(u))
+    throw new Error('L\'enllaç no és vàlid (ha de començar per http:// o https://).');
+  return u;
 }
 
 function slugify_(name) {
@@ -361,6 +374,7 @@ function adminSaveRecipe_(input, role) {
       ? input.ingredients.map(s => String(s).trim()).filter(s => s) : [],
     instructions: String(input && input.instructions || '').trim(),
     tags: Array.isArray(input && input.tags) ? input.tags : [],
+    url: normalizeUrl_(input && input.url),
   };
 
   if (role === 'family' && input && input.id) {
@@ -379,11 +393,15 @@ function adminSaveRecipe_(input, role) {
       existing.ingredients = rec.ingredients;
       existing.instructions = rec.instructions;
       existing.tags = rec.tags;
+      // Només es toca si el client envia el camp (una pàgina antiga en memòria cau no l'esborra).
+      if (input.url !== undefined) {
+        if (rec.url) existing.url = rec.url; else delete existing.url;
+      }
     } else {
       const id = slugify_(rec.name);
       if (obj.recipes.some(r => r.id === id))
         throw new Error('Ja existeix una recepta amb aquest nom (id=' + id + ').');
-      obj.recipes.push({
+      const created = {
         id: id,
         name: rec.name,
         source: 'Web',
@@ -391,7 +409,9 @@ function adminSaveRecipe_(input, role) {
         instructions: rec.instructions,
         tags: rec.tags,
         added: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'),
-      });
+      };
+      if (rec.url) created.url = rec.url;
+      obj.recipes.push(created);
     }
 
     obj.recipes.sort((a, b) => a.name.localeCompare(b.name, 'ca'));

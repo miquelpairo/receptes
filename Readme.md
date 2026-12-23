@@ -61,7 +61,8 @@ Receptari familiar i personal: una web estàtica (GitHub Pages) amb buscador i f
       "added": "2026-09-07",
       "tags": ["Asiàtic", "Japonès", "Principal", "Carn"],
       "ingredients": ["…"],
-      "instructions": "1. …\n2. …"
+      "instructions": "1. …\n2. …",
+      "url": "https://…"
     }
   ]
 }
@@ -69,6 +70,7 @@ Receptari familiar i personal: una web estàtica (GitHub Pages) amb buscador i f
 
 - `id`: el nom en format *slug*. Ha de ser únic.
 - `source`: `Gemini`, `Web`, `DOCX` o `DOCX (recuperada)`.
+- `url`: opcional, enllaç `http(s)` a la recepta original quan ve d'una web.
 - Les receptes es desen ordenades alfabèticament i `total` s'actualitza sol.
 
 ### Taxonomia

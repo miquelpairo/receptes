@@ -253,6 +253,9 @@
         .tag:hover { background: #e2e2e2; color: var(--text-main); }
         .tag.active { background: var(--accent-color); color: var(--bg-color); }
 
+        .recipe-link { margin: -10px 0 25px; font-size: 0.92em; color: var(--text-muted); overflow-wrap: anywhere; }
+        .recipe-link a { color: var(--text-main); font-weight: 600; text-underline-offset: 3px; }
+
         /* ---------- Controls d'administració ---------- */
         .admin-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
         .admin-bar button {
@@ -511,6 +514,8 @@
             <textarea id="fIngredients" rows="8" placeholder="500 g d'espaguetis&#10;2 grans d'all&#10;..."></textarea>
             <label>Instruccions</label>
             <textarea id="fInstructions" rows="10" placeholder="Pas a pas de l'elaboració..."></textarea>
+            <label for="fUrl">Enllaç a la recepta original <span class="hint">— opcional</span></label>
+            <input type="text" id="fUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://...">
             <label>Tags</label>
             <div id="fTags" class="form-tags"></div>
             <div class="modal-actions">
@@ -530,6 +535,8 @@
             </p>
             <label>Text de la recepta</label>
             <textarea id="pasteText" rows="12" placeholder="Enganxa aquí tot el text de la recepta..."></textarea>
+            <label for="pasteUrl">Enllaç de la pàgina <span class="hint">— opcional, es desa a la fitxa</span></label>
+            <input type="text" id="pasteUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://...">
             <div style="margin:12px 0 4px;color:var(--text-muted);font-size:0.9em;border-top:1px solid var(--border-color,#ddd);padding-top:10px;">
                 O bé, fes fotos de la recepta escrita (paper, llibreta…):
             </div>
@@ -590,6 +597,24 @@
             return String(v == null ? '' : v)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // Enllaç a la recepta original: '' si és buit, null si no és un http(s) vàlid.
+        // Mateixa regla que normalizeUrl_ a apps-script/Code.gs.
+        function normalizeUrl(value) {
+            let u = String(value == null ? '' : value).trim();
+            if (!u) return '';
+            if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+            if (u.length > 2000 || !/^https?:\/\/[^\s<>"\/]+\.[^\s<>"]+$/i.test(u)) return null;
+            try { new URL(u); } catch (e) { return null; }
+            return u;
+        }
+
+        function renderLink(r) {
+            const url = normalizeUrl(r.url);
+            if (!url) return '';
+            const host = new URL(url).hostname.replace(/^www\./, '');
+            return `<div class="recipe-link">Recepta original: <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host)} ↗</a></div>`;
         }
 
         // Estat admin
@@ -836,6 +861,7 @@
                 card.innerHTML = `
                     <div class="recipe-title">${esc(r.name)}</div>
                     <div class="tags">${tagsHtml}</div>
+                    ${renderLink(r)}
                     ${adminHtml}
                     ${editorHtml}
                     ${ingHtml}
@@ -960,6 +986,7 @@
             document.getElementById('fName').value = '';
             document.getElementById('fIngredients').value = '';
             document.getElementById('fInstructions').value = '';
+            document.getElementById('fUrl').value = '';
             renderFormTags();
             document.getElementById('recipeModal').classList.add('show');
         }
@@ -972,6 +999,7 @@
             document.getElementById('fName').value = r.name;
             document.getElementById('fIngredients').value = (r.ingredients || []).join('\n');
             document.getElementById('fInstructions').value = r.instructions || '';
+            document.getElementById('fUrl').value = r.url || '';
             renderFormTags();
             document.getElementById('recipeModal').classList.add('show');
         }
@@ -1017,25 +1045,27 @@
                 .split('\n').map(s => s.trim()).filter(s => s);
             const instructions = document.getElementById('fInstructions').value.trim();
             const tags = orderTags([...formDraft]);
+            const url = normalizeUrl(document.getElementById('fUrl').value);
 
             if (!name) { toast('Cal un nom.', false); return; }
             if (!instructions) { toast('Calen instruccions.', false); return; }
+            if (url === null) { toast('L\'enllaç no és vàlid.', false); return; }
             if (!validTags(tags)) return;
 
             const res = await callApi({
                 action: 'saveRecipe',
-                recipe: { id: formId, name, ingredients, instructions, tags },
+                recipe: { id: formId, name, ingredients, instructions, tags, url },
             });
             if (!res) return;
 
             if (formMode === 'edit') {
                 const r = allRecipes.find(x => x.id === formId);
-                if (r) { r.name = name; r.ingredients = ingredients; r.instructions = instructions; r.tags = tags; }
+                if (r) { r.name = name; r.ingredients = ingredients; r.instructions = instructions; r.tags = tags; r.url = url; }
                 toast('Recepta actualitzada.');
             } else {
                 allRecipes.push({
                     id: res.id, name, source: 'Web',
-                    ingredients, instructions, tags,
+                    ingredients, instructions, tags, url,
                     added: new Date().toISOString().slice(0, 10),
                 });
                 toast('Recepta creada. Total: ' + res.total);
@@ -1050,6 +1080,7 @@
         function openPasteForm() {
             pastePhotos = [];
             document.getElementById('pasteText').value = '';
+            document.getElementById('pasteUrl').value = '';
             document.getElementById('photoCount').textContent = '';
             document.getElementById('pasteStatus').textContent = '';
             document.getElementById('pasteConvert').disabled = false;
@@ -1064,6 +1095,10 @@
             const text = document.getElementById('pasteText').value.trim();
             const hasPhotos = pastePhotos.length > 0;
             if (!text && !hasPhotos) { toast('Enganxa text o afegeix una foto.', false); return; }
+            // Sense enllaç explícit: si el text enganxat en conté exactament un, el proposem.
+            const found = [...new Set(text.match(/https?:\/\/[^\s<>"]+/gi) || [])];
+            const url = document.getElementById('pasteUrl').value.trim() || (found.length === 1 ? found[0] : '');
+            if (normalizeUrl(url) === null) { toast('L\'enllaç no és vàlid.', false); return; }
             const btn = document.getElementById('pasteConvert');
             const status = document.getElementById('pasteStatus');
             btn.disabled = true;
@@ -1079,7 +1114,7 @@
 
             status.textContent = '';
             closePaste();
-            openParsedForm(res.recipe);   // obre el formulari amb la recepta ja plena per repassar
+            openParsedForm(res.recipe, url);   // obre el formulari amb la recepta ja plena per repassar
         }
 
         // ---------------- Fotos -> IA (compressió + conversió a JPEG al navegador) ----------------
@@ -1122,13 +1157,14 @@
         }
 
         // Obre el formulari de creació amb dades pre-omplertes per la IA.
-        function openParsedForm(recipe) {
+        function openParsedForm(recipe, url = '') {
             formMode = 'create'; formId = null;
             formDraft = new Set(recipe.tags || []);
             document.getElementById('fTitle').textContent = 'Nova recepta (repassa-la)';
             document.getElementById('fName').value = recipe.name || '';
             document.getElementById('fIngredients').value = (recipe.ingredients || []).join('\n');
             document.getElementById('fInstructions').value = recipe.instructions || '';
+            document.getElementById('fUrl').value = url;
             renderFormTags();
             document.getElementById('recipeModal').classList.add('show');
         }
