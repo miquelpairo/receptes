@@ -107,6 +107,61 @@ El codi és a `apps-script/Code.gs`. Està desplegat com a aplicació web i la U
 
 Després de canviar el codi cal fer **Implementa → Gestiona implementacions → Edita → Versió nova** perquè la URL publicada faci servir la versió nova.
 
+## Munta la teva pròpia versió
+
+Pots copiar el projecte i adaptar-lo com vulguis. La teva còpia és independent: té les seves receptes, les seves claus i el seu backend.
+
+**1. Copia el repositori i publica la web**
+
+- Fes un *Fork* d'aquest repositori al teu compte de GitHub.
+- A **Settings → Pages**, tria *Deploy from a branch*, branca `main`, carpeta `/ (root)`.
+- La web quedarà a `https://EL_TEU_USUARI.github.io/receptes/`, de moment amb les receptes d'aquest repositori.
+
+**2. Buida les receptes** (opcional)
+
+A `receptes_index.json`, deixa `"total": 0` i `"recipes": []`. Mantén `taxonomy` i canvia-hi les etiquetes que vulguis (per exemple, les de l'eix Família).
+
+**3. Crea dues carpetes a Google Drive**
+
+Una per a la inbox i una per a la còpia del JSON. L'ID de cada carpeta és el final de la seva URL: `https://drive.google.com/drive/folders/ID`.
+
+Dona permís d'edició a la inbox només a qui pugui publicar receptes: els documents `RECEPTA…` que s'hi processen es publiquen sense demanar contrasenya.
+
+**4. Crea el backend**
+
+A [script.google.com](https://script.google.com), crea un projecte nou, enganxa-hi `apps-script/Code.gs` i canvia aquests valors de `CONFIG`:
+
+| Valor | Què hi has de posar |
+|---|---|
+| `GITHUB_OWNER` | El teu usuari de GitHub |
+| `GITHUB_REPO` | El nom del teu repositori |
+| `INBOX_FOLDER_ID` | ID de la carpeta de la inbox |
+| `MIRROR_FOLDER_ID` | ID de la carpeta de la còpia |
+
+**5. Afegeix les teves claus**
+
+A **Configuració del projecte → Propietats de l'script**, crea les quatre propietats de la taula de [Backend](#backend-apps-script):
+
+- `GITHUB_TOKEN`: un token *fine-grained* de GitHub limitat al teu repositori, amb el permís *Contents: Read and write*.
+- `GEMINI_API_KEY`: una clau de [Google AI Studio](https://aistudio.google.com/apikey).
+- `ADMIN_PASSWORD` i `FAMILY_PASSWORD`: les contrasenyes que tu triïs, diferents entre elles.
+
+No escriguis mai aquests valors al codi. Tampoc comparteixis el projecte d'Apps Script amb permís d'edició, perquè qui el pot editar pot veure les claus.
+
+**6. Autoritza'l i implementa'l**
+
+- Executa un cop `testGeminiApi` des de l'editor i accepta els permisos. Al registre hi ha de sortir el codi `200`.
+- Ves a **Implementa → Nova implementació → Aplicació web**, amb *Executa com a: jo* i *Qui hi té accés: qualsevol persona*.
+- Copia la URL que acaba en `/exec` a `ADMIN_ENDPOINT`, dins d'`index.html`, i puja el canvi.
+
+Fins que no canviïs `ADMIN_ENDPOINT`, la teva web cridarà el backend d'aquest repositori i el mode admin no et funcionarà.
+
+**7. Comprova-ho**
+
+Entra en mode admin a la teva web i crea una recepta de prova. Ha d'aparèixer un commit "(admin web)" al teu repositori i una còpia del JSON a Drive. La web pot trigar un parell de minuts a mostrar-la.
+
+Si vols que la inbox es processi sola, afegeix un activador de temps per a `processInbox`.
+
 ## Scripts Python
 
 Es van fer servir per a la importació inicial des de Word. Requereixen `python-docx`.
