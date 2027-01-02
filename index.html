@@ -71,6 +71,24 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.08);
         }
 
+        .search-box input[type="text"] { padding-right: 60px; }
+        .search-clear {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1.1em;
+            line-height: 1;
+            color: var(--text-muted);
+        }
+        .search-clear:hover { color: var(--text-main); }
+
         /* ---------- Layout amb barra lateral ---------- */
         .layout { display: flex; gap: 30px; align-items: flex-start; }
 
@@ -493,6 +511,7 @@
 
         <div class="search-box">
             <input type="text" id="searchInput" placeholder="Cerca per nom, ingredient, etiqueta...">
+            <button type="button" class="search-clear" id="searchClear" title="Esborra la cerca" aria-label="Esborra la cerca" hidden>✕</button>
         </div>
 
         <div class="layout">
@@ -511,8 +530,8 @@
                 <div class="list-header">
                     <div id="count">Carregant receptes...</div>
                     <div class="view-toggle">
-                        <button id="viewCards" class="on" title="Vista de targetes">▦ Targetes</button>
-                        <button id="viewCompact" title="Vista compacta">☰ Compacta</button>
+                        <button id="viewCards" title="Vista de targetes">▦ Targetes</button>
+                        <button id="viewCompact" class="on" title="Vista compacta">☰ Compacta</button>
                     </div>
                 </div>
                 <div id="recipeList"></div>
@@ -639,7 +658,7 @@
         let adminPassword = null;
         let currentRole = null;        // 'admin' | 'family' | null
         function isAdmin() { return currentRole === 'admin'; }
-        let viewMode = 'cards';       // 'cards' | 'compact'
+        let viewMode = 'compact';     // 'cards' | 'compact'
         let editingId = null;          // editor de tags inline
         let editDraft = new Set();
         // Estat formulari
@@ -662,9 +681,18 @@
                 buildFilterBar();
                 applyFilters();
 
-                document.getElementById('searchInput').addEventListener('input', (e) => {
-                    searchTerm = e.target.value;
+                const searchInput = document.getElementById('searchInput');
+                const searchClear = document.getElementById('searchClear');
+                const updateSearch = () => {
+                    searchTerm = searchInput.value;
+                    searchClear.hidden = !searchTerm;
                     applyFilters();
+                };
+                searchInput.addEventListener('input', updateSearch);
+                searchClear.addEventListener('click', () => {
+                    searchInput.value = '';
+                    updateSearch();
+                    searchInput.focus();
                 });
 
                 const sidebar = document.getElementById('sidebar');

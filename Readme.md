@@ -27,8 +27,8 @@ Receptari familiar i personal: una web estàtica (GitHub Pages) amb buscador i f
 
 ## Funcions de la web
 
-- Cerca per text i filtres per etiquetes, agrupats per eixos.
-- Vista de targetes o vista compacta.
+- Cerca per text (amb una ✕ per esborrar-la) i filtres per etiquetes, agrupats per eixos.
+- Vista compacta (per defecte) o vista de targetes. En clicar una recepta de la compacta se n'obre la targeta.
 - **Preguntar a Gemini:** el botó «✦ Gemini ↗», al costat del títol de cada recepta, la copia sencera al porta-retalls i obre Gemini en una pestanya nova, a punt per enganxar-la i comentar-la. No cal contrasenya ni fa servir la clau de l'API.
 - **Mode admin** (botó de contrasenya):
   - **admin:** crear, editar, esborrar, canviar etiquetes i afegir etiquetes noves a la taxonomia.
