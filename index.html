@@ -520,7 +520,7 @@
         <div class="layout">
             <aside class="sidebar" id="sidebar">
                 <button class="sidebar-toggle" id="sidebarToggle" aria-expanded="true">
-                    <span>Filtres <span class="active-count" id="activeCount" hidden>0</span></span>
+                    <span><span id="filtersLabel">Filtres</span> <span class="active-count" id="activeCount" hidden>0</span></span>
                     <span class="chevron">▾</span>
                 </button>
                 <div class="sidebar-body">
@@ -655,7 +655,7 @@
             const url = normalizeUrl(r.url);
             if (!url) return '';
             const host = new URL(url).hostname.replace(/^www\./, '');
-            return `<div class="recipe-link">Recepta original: <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host)} ↗</a></div>`;
+            return `<div class="recipe-link">${jaMode ? '元のレシピ：' : 'Recepta original: '}<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host)} ↗</a></div>`;
         }
 
         // Estat admin
@@ -808,9 +808,9 @@
             const wrap = document.createElement('div');
             wrap.className = 'filter-group';
             const chips = tags.map(t =>
-                `<button class="chip" data-tag="${esc(t)}">${esc(t)}<span class="chip-count">${counts[t]}</span></button>`
+                `<button class="chip" data-tag="${esc(t)}">${esc(tagText(t))}<span class="chip-count">${counts[t]}</span></button>`
             ).join('');
-            wrap.innerHTML = `<h4>${esc(title)}</h4><div class="chips">${chips}</div>`;
+            wrap.innerHTML = `<h4>${esc(tagText(title))}</h4><div class="chips">${chips}</div>`;
             return wrap;
         }
 
@@ -832,6 +832,44 @@
         let jaMode = false;
         let jaData = null;
 
+        // Etiquetes i eixos. Una etiqueta nova que no hi sigui es mostra tal com està escrita.
+        const JA_TAGS = {
+            'Cuina': '料理の系統', 'Estil asiàtic': 'アジア料理', 'Tipus de plat': '料理の種類',
+            'Ingredient': '主な食材', 'Base': 'ベース', 'Família': '家族', 'Altres': 'その他',
+            'Català': 'カタルーニャ', 'Asiàtic': 'アジア', 'Italià': 'イタリア', 'Internacional': '各国料理',
+            'Extremeny': 'エストレマドゥーラ', 'Espanyola': 'スペイン',
+            'Japonès': '日本', 'Xinès': '中国', 'Thai': 'タイ',
+            'Principal': 'メイン', 'Entrant': '前菜', 'Postres': 'デザート', 'Salsa': 'ソース', 'Rebosteria': '焼き菓子',
+            'Carn': '肉', 'Peix': '魚介', 'Vegetarià': 'ベジタリアン', 'Arròs': '米', 'Pasta': '麺・パスタ',
+            'Àvia': 'おばあちゃん', 'Erola': 'エロラ', 'Miki': 'ミキ', 'Magda': 'マグダ', 'Miquelet': 'ミケレット', 'Vera': 'ベラ',
+        };
+        const tagText = t => (jaMode && JA_TAGS[t]) || t;
+
+        // Textos fixos de la pàgina: [selector, propietat, text en japonès]
+        const JA_UI = [
+            ['title', 'textContent', 'レシピ検索'],
+            ['h1', 'textContent', 'レシピ検索'],
+            ['.intro', 'innerHTML', 'わが家のレシピ集です。家族のレシピと、日々作っている料理をひとつにまとめました。<strong>カタルーニャ</strong>、<strong>エストレマドゥーラ</strong>、<strong>アジア</strong>、<strong>イタリア</strong>の料理（メイン、前菜、デザート、ソース）があります。上の検索欄で料理名や材料から探すか、横の<strong>タグ</strong>で絞り込めます（複数の組み合わせも可能）。レシピ内のタグをクリックすると、似た料理が見つかります。'],
+            ['#searchInput', 'placeholder', '料理名、材料、タグで検索…'],
+            ['#searchClear', 'title', '検索をクリア'],
+            ['#searchClear', 'ariaLabel', '検索をクリア'],
+            ['#filtersLabel', 'textContent', '絞り込み'],
+            ['#clearFilters', 'textContent', '絞り込みを解除'],
+            ['#viewCards', 'textContent', '▦ カード'],
+            ['#viewCards', 'title', 'カード表示'],
+            ['#viewCompact', 'textContent', '☰ 一覧'],
+            ['#viewCompact', 'title', '一覧表示'],
+            ['#jaToggle', 'title', '元の言語に戻す'],
+        ];
+        const originalUI = JA_UI.map(([sel, prop]) => document.querySelector(sel)[prop]);
+
+        function translateUI() {
+            JA_UI.forEach(([sel, prop, ja], i) => {
+                document.querySelector(sel)[prop] = jaMode ? ja : originalUI[i];
+            });
+            document.documentElement.lang = jaMode ? 'ja' : 'ca';
+        }
+
         async function toggleJapanese() {
             if (!jaData) {
                 try {
@@ -847,6 +885,8 @@
             const btn = document.getElementById('jaToggle');
             btn.classList.toggle('on', jaMode);
             btn.setAttribute('aria-pressed', jaMode);
+            translateUI();
+            buildFilterBar();
             applyFilters();
         }
 
@@ -889,7 +929,7 @@
             const terms = norm(searchTerm).split(' ').filter(t => t.length > 0);
             return allRecipes.filter(r => {
                 const ja = jaOf(r);
-                const jaText = `${ja.name || ''} ${ja.body ? ja.body.ingredients.join(' ') + ' ' + ja.body.instructions : ''}`;
+                const jaText = `${ja.name || ''} ${r.tags.map(tagText).join(' ')} ${ja.body ? ja.body.ingredients.join(' ') + ' ' + ja.body.instructions : ''}`;
                 const hay = norm(`${r.name} ${r.ingredients.join(' ')} ${r.tags.join(' ')} ${r.instructions} ${jaText}`);
                 const textOk = terms.every(t => hay.includes(t));
                 const tagsOk = [...activeTags].every(t => (r.tags || []).includes(t));
@@ -925,12 +965,12 @@
         function displayRecipes(recipes) {
             const list = document.getElementById('recipeList');
             const count = document.getElementById('count');
-            count.textContent = `${recipes.length} receptes trobades`;
+            count.textContent = jaMode ? `${recipes.length}件のレシピ` : `${recipes.length} receptes trobades`;
 
             if (viewMode === 'compact') {
                 list.className = 'compact-list';
                 list.innerHTML = recipes.map(r => {
-                    const tags = orderTags(r.tags || []).join(' · ');
+                    const tags = orderTags(r.tags || []).map(tagText).join(' · ');
                     return `<button class="compact-item" data-goto="${esc(r.id)}"><span class="compact-name">${nameHtml(r, jaOf(r))}</span>${tags ? `<span class="compact-tags">${esc(tags)}</span>` : ''}</button>`;
                 }).join('');
                 return;
@@ -944,7 +984,7 @@
                 card.id = 'rec-' + r.id;
 
                 const tagsHtml = r.tags.map(t =>
-                    `<span class="tag${activeTags.has(t) ? ' active' : ''}" data-tag="${esc(t)}">${esc(t)}</span>`
+                    `<span class="tag${activeTags.has(t) ? ' active' : ''}" data-tag="${esc(t)}">${esc(tagText(t))}</span>`
                 ).join('');
 
                 const adminHtml = isAdmin() ? `
@@ -956,12 +996,13 @@
 
                 const editorHtml = (isAdmin() && editingId === r.id) ? renderEditor(r) : '';
 
+                const gemLabel = jaMode ? 'レシピをコピーしてGeminiを開く' : 'Copia la recepta i obre Gemini';
                 const ja = jaOf(r);
                 const text = ja.body || r;
-                const lang = ja.body ? ' lang="ja"' : '';
+                const lang = ja.body ? ' lang="ja"' : ' lang="ca"';
                 const jaNote = !jaMode ? '' : `<div class="ja-note">${ja.body
-                    ? 'Traducció automàtica · <span lang="ja">自動翻訳</span>'
-                    : 'Encara sense traduir · <span lang="ja">未翻訳（原文を表示）</span>'}</div>`;
+                    ? '自動翻訳'
+                    : '未翻訳（原文を表示）'}</div>`;
 
                 const ingHtml = text.ingredients.length > 0
                     ? `<div class="ingredients"${lang}><h3>${ja.body ? '材料' : 'Ingredients'}</h3><ul>${text.ingredients.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`
@@ -970,7 +1011,7 @@
                 card.innerHTML = `
                     <div class="recipe-head">
                         <div class="recipe-title">${nameHtml(r, ja)}</div>
-                        <a class="gemini-btn" href="${GEMINI_URL}" target="_blank" rel="noopener noreferrer" data-gemini="${esc(r.id)}" title="Copia la recepta i obre Gemini" aria-label="Copia la recepta i obre Gemini">✦ Gemini ↗</a>
+                        <a class="gemini-btn" href="${GEMINI_URL}" target="_blank" rel="noopener noreferrer" data-gemini="${esc(r.id)}" title="${gemLabel}" aria-label="${gemLabel}">✦ Gemini ↗</a>
                     </div>
                     <div class="tags">${tagsHtml}</div>
                     ${renderLink(r)}
@@ -1088,10 +1129,10 @@
             const r = allRecipes.find(x => x.id === id);
             if (!r) return;
             if (!await copyText(buildGeminiPrompt(r))) {
-                toast('No s\'ha pogut copiar la recepta. Torna-ho a provar.', false);
+                toast(jaMode ? 'レシピをコピーできませんでした。もう一度お試しください。' : 'No s\'ha pogut copiar la recepta. Torna-ho a provar.', false);
                 return;
             }
-            toast('Recepta copiada! Enganxa-la a Gemini i escriu la teva pregunta al final.');
+            toast(jaMode ? 'コピーしました！Geminiに貼り付けて、最後に質問を書いてください。' : 'Recepta copiada! Enganxa-la a Gemini i escriu la teva pregunta al final.');
             window.open(GEMINI_URL, '_blank', 'noopener,noreferrer');
         }
 

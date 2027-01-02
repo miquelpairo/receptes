@@ -30,7 +30,7 @@ Receptari familiar i personal: una web estàtica (GitHub Pages) amb buscador i f
 - Cerca per text (amb una ✕ per esborrar-la) i filtres per etiquetes, agrupats per eixos.
 - Vista compacta (per defecte) o vista de targetes. En clicar una recepta de la compacta se n'obre la targeta.
 - **Preguntar a Gemini:** el botó «✦ Gemini ↗», al costat del títol de cada recepta, la copia al porta-retalls dins d'una plantilla de prompt i obre Gemini en una pestanya nova. Només cal enganxar-la i escriure la petició al final, en qualsevol idioma. No cal contrasenya ni fa servir la clau de l'API.
-- **日本語:** mostra les receptes en japonès (títol, ingredients i elaboració), amb el nom original a sota. Si una recepta encara no està traduïda, o s'ha editat des de llavors, se'n mostra el text original.
+- **日本語:** mostra la web i les receptes en japonès (textos de la pàgina, etiquetes, títol, ingredients i elaboració), amb el nom original a sota. Els noms de les etiquetes són a `JA_TAGS`, dins d'`index.html`; una etiqueta nova surt sense traduir fins que s'hi afegeix. Si una recepta encara no està traduïda, o s'ha editat des de llavors, se'n mostra el text original.
 - **Mode admin** (botó de contrasenya):
   - **admin:** crear, editar, esborrar, canviar etiquetes i afegir etiquetes noves a la taxonomia.
   - **família:** només crear receptes noves.
