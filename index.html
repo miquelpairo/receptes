@@ -688,6 +688,7 @@
                 const searchInput = document.getElementById('searchInput');
                 const searchClear = document.getElementById('searchClear');
                 const updateSearch = () => {
+                    linkedRecipe = '';
                     searchTerm = searchInput.value;
                     searchClear.hidden = !searchTerm;
                     applyFilters();
@@ -708,12 +709,13 @@
                 });
 
                 document.getElementById('clearFilters').addEventListener('click', () => {
+                    linkedRecipe = '';
                     activeTags.clear();
                     applyFilters();
                 });
 
                 document.getElementById('adminToggle').addEventListener('click', toggleAdmin);
-                document.getElementById('jaToggle').addEventListener('click', toggleJapanese);
+                document.getElementById('jaToggle').addEventListener('click', () => setJapanese(!jaMode));
                 document.getElementById('viewCards').addEventListener('click', () => setViewMode('cards'));
                 document.getElementById('viewCompact').addEventListener('click', () => setViewMode('compact'));
                 document.getElementById('newRecipeBtn').addEventListener('click', openCreateForm);
@@ -769,6 +771,9 @@
                 document.getElementById('recipeModal').addEventListener('click', (e) => {
                     if (e.target.id === 'recipeModal') closeForm();
                 });
+
+                window.addEventListener('popstate', applyUrl);
+                applyUrl();
             })
             .catch(error => {
                 document.getElementById('count').textContent = "ERROR DE CONNEXIÓ";
@@ -783,7 +788,79 @@
 
         // ---------------- Filtres ----------------
 
+        // ---------------- Estat a la URL ----------------
+        // ?lang=ja &tags=japones,peix &q=text &vista=targetes &recepta=id
+        // Només hi surt el que és diferent de la vista inicial.
+        let linkedRecipe = '';         // recepta oberta des de la llista o des d'un enllaç
+        let urlReady = false;          // fins que no s'ha llegit la URL, no s'hi escriu
+        let urlTimer = null;
+        const tagSlug = t => norm(t).replace(/\s+/g, '-');
+
+        function stateUrl() {
+            const enc = encodeURIComponent;
+            const parts = [];
+            if (jaMode) parts.push('lang=ja');
+            if (activeTags.size) parts.push('tags=' + orderTags([...activeTags]).map(t => enc(tagSlug(t))).join(','));
+            if (searchTerm.trim()) parts.push('q=' + enc(searchTerm.trim()));
+            if (linkedRecipe) parts.push('recepta=' + enc(linkedRecipe));
+            else if (viewMode === 'cards') parts.push('vista=targetes');
+            return location.pathname + (parts.length ? '?' + parts.join('&') : '');
+        }
+
+        function writeUrl(method) {
+            clearTimeout(urlTimer);
+            const url = stateUrl();
+            if (!urlReady || url === location.pathname + location.search) return;
+            try { history[method](null, '', url); } catch (e) { /* límit de canvis del navegador */ }
+        }
+
+        // Amb una petita espera, per no canviar la URL a cada lletra de la cerca.
+        function syncUrl() {
+            clearTimeout(urlTimer);
+            urlTimer = setTimeout(() => writeUrl('replaceState'), 250);
+        }
+
+        // Posa la pàgina tal com diu la URL: en obrir un enllaç i amb el botó d'enrere.
+        async function applyUrl() {
+            clearTimeout(urlTimer);
+            urlReady = false;
+            const params = new URLSearchParams(location.search);
+            const bySlug = {};
+            allRecipes.forEach(r => (r.tags || []).forEach(t => { bySlug[tagSlug(t)] = t; }));
+
+            activeTags.clear();
+            (params.get('tags') || '').split(',').forEach(t => {
+                const tag = bySlug[tagSlug(t.trim())];
+                if (tag) activeTags.add(tag);
+            });
+            searchTerm = params.get('q') || '';
+            document.getElementById('searchInput').value = searchTerm;
+            document.getElementById('searchClear').hidden = !searchTerm;
+
+            const id = params.get('recepta') || '';
+            const recipe = allRecipes.find(r => r.id === id);
+            setViewMode(recipe || params.get('vista') === 'targetes' ? 'cards' : 'compact');
+            await setJapanese(params.get('lang') === 'ja');
+
+            if (recipe) {
+                // La recepta enllaçada s'ha de veure encara que els filtres l'amaguin.
+                if (!currentFiltered().includes(recipe)) {
+                    activeTags.clear();
+                    searchTerm = document.getElementById('searchInput').value = '';
+                    document.getElementById('searchClear').hidden = true;
+                    applyFilters();
+                }
+                linkedRecipe = id;
+                scrollToRecipe(id, 'auto');
+            } else if (id) {
+                toast(jaMode ? 'このレシピは見つかりませんでした。' : 'No s\'ha trobat la recepta de l\'enllaç.', false);
+            }
+            urlReady = true;
+            writeUrl('replaceState');
+        }
+
         function toggleTag(tag) {
+            linkedRecipe = '';
             if (activeTags.has(tag)) activeTags.delete(tag);
             else activeTags.add(tag);
             applyFilters();
@@ -818,10 +895,12 @@
             const filtered = currentFiltered();
             displayRecipes(filtered);
             updateFilterUI(filtered);
+            syncUrl();
         }
 
         function setViewMode(mode) {
             viewMode = mode;
+            linkedRecipe = '';
             document.getElementById('viewCards').classList.toggle('on', mode === 'cards');
             document.getElementById('viewCompact').classList.toggle('on', mode === 'compact');
             applyFilters();
@@ -870,7 +949,8 @@
             document.documentElement.lang = jaMode ? 'ja' : 'ca';
         }
 
-        async function toggleJapanese() {
+        async function setJapanese(on) {
+            if (on === jaMode) return;
             if (!jaData) {
                 try {
                     const res = await fetch('receptes_ja.json');
@@ -881,7 +961,7 @@
                     return;
                 }
             }
-            jaMode = !jaMode;
+            jaMode = on;
             const btn = document.getElementById('jaToggle');
             btn.classList.toggle('on', jaMode);
             btn.setAttribute('aria-pressed', jaMode);
@@ -916,10 +996,17 @@
 
         // De la vista compacta a la targeta completa (canvia a targetes i hi salta).
         function gotoRecipe(id) {
+            writeUrl('replaceState');
             if (viewMode !== 'cards') setViewMode('cards');
+            linkedRecipe = id;
+            writeUrl('pushState');     // així el botó d'enrere torna a la llista
+            scrollToRecipe(id, 'smooth');
+        }
+
+        function scrollToRecipe(id, behavior) {
             const el = document.getElementById('rec-' + id);
             if (el) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                el.scrollIntoView({ behavior, block: 'start' });
                 el.classList.add('flash');
                 setTimeout(() => el.classList.remove('flash'), 1200);
             }
