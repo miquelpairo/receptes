@@ -232,6 +232,9 @@
         .compact-item:hover .compact-name { text-decoration:underline; }
         .compact-name { display:block; font-weight:600; color:var(--text-color,#222); font-size:0.98em; }
         .compact-tags { display:block; font-size:0.78em; color:var(--text-muted,#888); margin-top:2px; }
+        .name-orig { display:block; font-size:0.55em; font-weight:400; letter-spacing:0; line-height:1.4; color:var(--text-muted); }
+        .compact-name .name-orig { font-size:0.8em; }
+        .ja-note { margin:-10px 0 20px; font-size:0.85em; color:var(--text-muted); }
         .recipe-card.flash { outline:2px solid var(--accent-color); outline-offset:2px; }
         .recipe-card {
             border: 1px solid var(--border-color);
@@ -530,6 +533,7 @@
                 <div class="list-header">
                     <div id="count">Carregant receptes...</div>
                     <div class="view-toggle">
+                        <button id="jaToggle" aria-pressed="false" title="Mostra les receptes en japonès"><span lang="ja">日本語</span></button>
                         <button id="viewCards" title="Vista de targetes">▦ Targetes</button>
                         <button id="viewCompact" class="on" title="Vista compacta">☰ Compacta</button>
                     </div>
@@ -709,6 +713,7 @@
                 });
 
                 document.getElementById('adminToggle').addEventListener('click', toggleAdmin);
+                document.getElementById('jaToggle').addEventListener('click', toggleJapanese);
                 document.getElementById('viewCards').addEventListener('click', () => setViewMode('cards'));
                 document.getElementById('viewCompact').addEventListener('click', () => setViewMode('compact'));
                 document.getElementById('newRecipeBtn').addEventListener('click', openCreateForm);
@@ -822,6 +827,53 @@
             applyFilters();
         }
 
+        // ---------------- Receptes en japonès ----------------
+        // receptes_ja.json l'omple apps-script/Traduccio.gs; es carrega el primer cop que es demana.
+        let jaMode = false;
+        let jaData = null;
+
+        async function toggleJapanese() {
+            if (!jaData) {
+                try {
+                    const res = await fetch('receptes_ja.json');
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    jaData = await res.json();
+                } catch (e) {
+                    toast('No s\'han pogut carregar les traduccions.', false);
+                    return;
+                }
+            }
+            jaMode = !jaMode;
+            const btn = document.getElementById('jaToggle');
+            btn.classList.toggle('on', jaMode);
+            btn.setAttribute('aria-pressed', jaMode);
+            applyFilters();
+        }
+
+        // Empremta del text original. Mateixa funció que recipeHash_ a apps-script/Traduccio.gs.
+        function recipeHash(r) {
+            const s = [r.name].concat(r.ingredients || [], r.instructions || '').join('\n');
+            let h = 5381;
+            for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0;
+            return h.toString(36);
+        }
+
+        // Traducció vigent: { name, body }. Si la recepta ha canviat, no es mostra la versió antiga.
+        function jaOf(r) {
+            const t = jaMode && jaData[r.id];
+            if (!t) return {};
+            return {
+                name: t.src === r.name ? t.name : '',
+                body: t.instructions && t.hash === recipeHash(r) ? t : null,
+            };
+        }
+
+        function nameHtml(r, ja) {
+            return ja.name
+                ? `<span lang="ja">${esc(ja.name)}</span><span class="name-orig">${esc(r.name)}</span>`
+                : esc(r.name);
+        }
+
         // De la vista compacta a la targeta completa (canvia a targetes i hi salta).
         function gotoRecipe(id) {
             if (viewMode !== 'cards') setViewMode('cards');
@@ -836,7 +888,9 @@
         function currentFiltered() {
             const terms = norm(searchTerm).split(' ').filter(t => t.length > 0);
             return allRecipes.filter(r => {
-                const hay = norm(`${r.name} ${r.ingredients.join(' ')} ${r.tags.join(' ')} ${r.instructions}`);
+                const ja = jaOf(r);
+                const jaText = `${ja.name || ''} ${ja.body ? ja.body.ingredients.join(' ') + ' ' + ja.body.instructions : ''}`;
+                const hay = norm(`${r.name} ${r.ingredients.join(' ')} ${r.tags.join(' ')} ${r.instructions} ${jaText}`);
                 const textOk = terms.every(t => hay.includes(t));
                 const tagsOk = [...activeTags].every(t => (r.tags || []).includes(t));
                 return textOk && tagsOk;
@@ -877,7 +931,7 @@
                 list.className = 'compact-list';
                 list.innerHTML = recipes.map(r => {
                     const tags = orderTags(r.tags || []).join(' · ');
-                    return `<button class="compact-item" data-goto="${esc(r.id)}"><span class="compact-name">${esc(r.name)}</span>${tags ? `<span class="compact-tags">${esc(tags)}</span>` : ''}</button>`;
+                    return `<button class="compact-item" data-goto="${esc(r.id)}"><span class="compact-name">${nameHtml(r, jaOf(r))}</span>${tags ? `<span class="compact-tags">${esc(tags)}</span>` : ''}</button>`;
                 }).join('');
                 return;
             }
@@ -902,23 +956,31 @@
 
                 const editorHtml = (isAdmin() && editingId === r.id) ? renderEditor(r) : '';
 
-                const ingHtml = r.ingredients.length > 0
-                    ? `<div class="ingredients"><h3>Ingredients</h3><ul>${r.ingredients.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`
+                const ja = jaOf(r);
+                const text = ja.body || r;
+                const lang = ja.body ? ' lang="ja"' : '';
+                const jaNote = !jaMode ? '' : `<div class="ja-note">${ja.body
+                    ? 'Traducció automàtica · <span lang="ja">自動翻訳</span>'
+                    : 'Encara sense traduir · <span lang="ja">未翻訳（原文を表示）</span>'}</div>`;
+
+                const ingHtml = text.ingredients.length > 0
+                    ? `<div class="ingredients"${lang}><h3>${ja.body ? '材料' : 'Ingredients'}</h3><ul>${text.ingredients.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`
                     : '';
 
                 card.innerHTML = `
                     <div class="recipe-head">
-                        <div class="recipe-title">${esc(r.name)}</div>
+                        <div class="recipe-title">${nameHtml(r, ja)}</div>
                         <a class="gemini-btn" href="${GEMINI_URL}" target="_blank" rel="noopener noreferrer" data-gemini="${esc(r.id)}" title="Copia la recepta i obre Gemini" aria-label="Copia la recepta i obre Gemini">✦ Gemini ↗</a>
                     </div>
                     <div class="tags">${tagsHtml}</div>
                     ${renderLink(r)}
                     ${adminHtml}
                     ${editorHtml}
+                    ${jaNote}
                     ${ingHtml}
                     <div class="instructions-wrapper">
-                        <button class="toggle-btn" onclick="toggleInstructions(${index})">Veure la recepta</button>
-                        <div class="instructions" id="inst-${index}">${esc(r.instructions)}</div>
+                        <button class="toggle-btn" onclick="toggleInstructions(${index})">${jaMode ? '作り方を見る' : 'Veure la recepta'}</button>
+                        <div class="instructions" id="inst-${index}"${lang}>${esc(text.instructions)}</div>
                     </div>
                 `;
                 list.appendChild(card);
@@ -948,12 +1010,12 @@
             const btn = el.previousElementSibling;
             if (el.style.display === 'block') {
                 el.style.display = 'none';
-                btn.innerHTML = 'Veure la recepta';
+                btn.innerHTML = jaMode ? '作り方を見る' : 'Veure la recepta';
                 btn.style.background = 'transparent';
                 btn.style.color = 'var(--accent-color)';
             } else {
                 el.style.display = 'block';
-                btn.innerHTML = 'Tancar recepta';
+                btn.innerHTML = jaMode ? '閉じる' : 'Tancar recepta';
                 btn.style.background = 'var(--accent-color)';
                 btn.style.color = 'var(--bg-color)';
             }

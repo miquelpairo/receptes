@@ -1,0 +1,522 @@
+{
+  "ajoblanco-de-remolatxa": {
+    "src": "Ajoblanco de remolatxa",
+    "name": "ビーツのアホブランコ（冷製アーモンドスープ）"
+  },
+  "alberginia-amb-tahina": {
+    "src": "Albergínia amb Tahina",
+    "name": "焼きなすのタヒニソース"
+  },
+  "aletes-de-pollastre-a-l-estil-hong-kong": {
+    "src": "Aletes de pollastre a l'estil Hong Kong",
+    "name": "香港風手羽先"
+  },
+  "amanida-d-espinacs-i-maduixes": {
+    "src": "Amanida d'espinacs i maduixes",
+    "name": "ほうれん草といちごのサラダ"
+  },
+  "amanida-de-cabdells-amb-gambes-vermelles-asiatica": {
+    "src": "Amanida de cabdells amb gambes vermelles asiàtica",
+    "name": "ミニレタスと赤海老のアジア風サラダ"
+  },
+  "amanida-de-cigrons-i-pebrots": {
+    "src": "Amanida de cigrons i pebrots",
+    "name": "ひよこ豆とピーマンのサラダ"
+  },
+  "amanida-de-llenties-i-julivert": {
+    "src": "Amanida de llenties i julivert",
+    "name": "レンズ豆とパセリのサラダ"
+  },
+  "amanida-de-remolatxa-i-carbassa-rostides": {
+    "src": "Amanida de remolatxa i carbassa rostides",
+    "name": "ローストビーツとかぼちゃのサラダ"
+  },
+  "arros-a-la-cubana": {
+    "src": "Arròs a la cubana",
+    "name": "キューバ風ライス（トマトソースと目玉焼きのせ）"
+  },
+  "arros-caldos-de-rap-i-escamarlans": {
+    "src": "Arròs caldós de rap i escamarlans",
+    "name": "あんこうと手長海老のスープごはん"
+  },
+  "arros-de-marisc": {
+    "src": "Arròs de marisc",
+    "name": "シーフードライス"
+  },
+  "arros-sec-de-llamantol": {
+    "src": "Arròs sec de llamàntol",
+    "name": "オマール海老のパエリア"
+  },
+  "baba-ganoush": {
+    "src": "Baba ganoush",
+    "name": "ババガヌーシュ（焼きなすのペースト）"
+  },
+  "bacalla-de-quaresma": {
+    "src": "Bacallà de quaresma",
+    "name": "四旬節の干し鱈料理"
+  },
+  "batut-de-fruits-vermells": {
+    "src": "Batut de fruits vermells",
+    "name": "ベリースムージー"
+  },
+  "bollos-mantecados": {
+    "src": "Bollos Mantecados",
+    "name": "ボジョス・マンテカードス（ラードの焼き菓子）"
+  },
+  "bonito-en-escabeche": {
+    "src": "Bonito en escabeche",
+    "name": "びんながまぐろのエスカベチェ"
+  },
+  "bonitol-amb-tomaquet": {
+    "src": "Bonítol amb tomàquet",
+    "name": "びんながまぐろのトマト煮"
+  },
+  "brioix-recepta-basica-adaptada-a-kitchenaid-i-llevat-sec": {
+    "src": "Brioix (Recepta bàsica adaptada a KitchenAid i llevat sec)",
+    "name": "ブリオッシュ（キッチンエイド・ドライイースト用の基本レシピ）"
+  },
+  "brownie-de-la-gemma": {
+    "src": "Brownie de la Gemma",
+    "name": "ジェンマのブラウニー"
+  },
+  "bunyols-de-bacalla": {
+    "src": "Bunyols de bacallà",
+    "name": "干し鱈のふわふわ揚げ（ブニュエロ）"
+  },
+  "calamares-en-salsa": {
+    "src": "Calamares en salsa",
+    "name": "いかのソース煮"
+  },
+  "calamars-a-l-estil-asiatic": {
+    "src": "Calamars a l'estil asiàtic",
+    "name": "アジア風いか料理"
+  },
+  "calamars-farcits": {
+    "src": "Calamars farcits",
+    "name": "いかの肉詰め"
+  },
+  "callos": {
+    "src": "Callos",
+    "name": "カジョス（牛もつの煮込み）"
+  },
+  "canelons-de-nadal-x90": {
+    "src": "Canelons de Nadal x90",
+    "name": "クリスマスのカネロニ（90本分）"
+  },
+  "carne-con-tomate": {
+    "src": "Carne con tomate",
+    "name": "牛肉のトマト煮込み"
+  },
+  "champaina": {
+    "src": "Champaina",
+    "name": "チャンパイナ（豚もつと血の煮込み）"
+  },
+  "chawanmushi-amb-musclos": {
+    "src": "Chawanmushi amb musclos",
+    "name": "ムール貝の茶碗蒸し"
+  },
+  "chop-suey-de-ternera": {
+    "src": "Chop suey de ternera",
+    "name": "牛肉のチャプスイ"
+  },
+  "cigrons-amb-espinacs-i-ou": {
+    "src": "Cigrons amb espinacs i ou",
+    "name": "ひよこ豆とほうれん草の煮込み 卵添え"
+  },
+  "cloisses-al-sake": {
+    "src": "Cloïsses al sake",
+    "name": "あさりの酒蒸し"
+  },
+  "cookies-americanes-autentiques": {
+    "src": "Cookies americanes autèntiques",
+    "name": "本格アメリカンクッキー"
+  },
+  "coquillos": {
+    "src": "Coquillos",
+    "name": "コキーリョス（オレンジ風味の揚げ菓子）"
+  },
+  "costelles-de-porc-a-les-cinc-especies": {
+    "src": "Costelles de porc a les cinc espècies",
+    "name": "五香粉のスペアリブ"
+  },
+  "crema-catalana": {
+    "src": "Crema catalana",
+    "name": "クレマ・カタラーナ"
+  },
+  "crema-de-xocolata-negra-70": {
+    "src": "Crema de xocolata negra 70%",
+    "name": "カカオ70%のダークチョコレートクリーム"
+  },
+  "creps-al-gust-dels-nens": {
+    "src": "Creps al gust dels nens",
+    "name": "子ども好みのクレープ"
+  },
+  "curry-japones-amb-pollastre": {
+    "src": "Curry japonès amb pollastre",
+    "name": "日本風チキンカレー"
+  },
+  "cus-cus-amb-broquil-i-gambes": {
+    "src": "Cus-cus amb bròquil i gambes",
+    "name": "ブロッコリーと海老のクスクス"
+  },
+  "dashi": {
+    "src": "Dashi",
+    "name": "だし"
+  },
+  "empanada-gallega": {
+    "src": "Empanada gallega",
+    "name": "ガリシア風エンパナーダ"
+  },
+  "escudella-i-carn-d-olla": {
+    "src": "Escudella i carn d'olla",
+    "name": "エスクデーリャ（カタルーニャ風ポトフ）"
+  },
+  "espaguetis-amb-escamarlans": {
+    "src": "Espaguetis amb escamarlans",
+    "name": "手長海老のスパゲッティ"
+  },
+  "espaguetis-amb-miso": {
+    "src": "Espaguetis amb miso",
+    "name": "味噌スパゲッティ"
+  },
+  "estofat": {
+    "src": "Estofat",
+    "name": "牛肉の赤ワイン煮込み"
+  },
+  "estofat-escoces": {
+    "src": "Estofat escocès",
+    "name": "スコットランド風ビーフシチュー"
+  },
+  "fideus-a-la-cassola": {
+    "src": "Fideus a la cassola",
+    "name": "カタルーニャ風ショートパスタの煮込み"
+  },
+  "fideus-soba-amb-alberginia-i-mango": {
+    "src": "Fideus soba amb albergínia i mango",
+    "name": "なすとマンゴーのそば"
+  },
+  "fricando": {
+    "src": "Fricandó",
+    "name": "フリカンド（子牛肉ときのこの煮込み）"
+  },
+  "fringe-pasta-filo-amb-espinacs-i-ricotta": {
+    "src": "Fringe: pasta filo amb espinacs i ricotta",
+    "name": "フリンジ：ほうれん草とリコッタのフィロ包み"
+  },
+  "frite-caldereta-de-xai": {
+    "src": "Frite - Caldereta de xai",
+    "name": "フリーテ（ラム肉の煮込み）"
+  },
+  "galetes-de-mantega": {
+    "src": "Galetes de mantega",
+    "name": "バタークッキー"
+  },
+  "hamburgueses-d-anec": {
+    "src": "Hamburgueses d'ànec",
+    "name": "鴨肉のハンバーグ"
+  },
+  "ikameshi-calamars-farcits-d-arros": {
+    "src": "Ikameshi (calamars farcits d'arròs)",
+    "name": "いかめし"
+  },
+  "kimchi-de-col-xinesa": {
+    "src": "Kimchi de col xinesa",
+    "name": "白菜キムチ"
+  },
+  "lassanya": {
+    "src": "Lassanya",
+    "name": "ラザニア"
+  },
+  "lluc-a-la-basca": {
+    "src": "Lluç a la basca",
+    "name": "バスク風メルルーサ"
+  },
+  "macarrons": {
+    "src": "Macarrons",
+    "name": "マカロニ"
+  },
+  "macarrons-de-dia-de-partit": {
+    "src": "Macarrons de dia de partit",
+    "name": "試合の日のマカロニ"
+  },
+  "magdalenes": {
+    "src": "Magdalenes",
+    "name": "マグダレナ（スペイン風マドレーヌ）"
+  },
+  "mandonguilles-de-l-avia": {
+    "src": "Mandonguilles de l'Àvia",
+    "name": "おばあちゃんの肉団子"
+  },
+  "mandonguilles-de-salmo-amb-salsa-d-anet": {
+    "src": "Mandonguilles de salmó amb salsa d'anet",
+    "name": "サーモン団子のディルソース"
+  },
+  "mandonguilles-xai": {
+    "src": "Mandonguilles xai",
+    "name": "ラム肉の肉団子"
+  },
+  "masa-de-pizza-perfecta-kitchenaid-2-persones": {
+    "src": "Masa de Pizza Perfecta KitchenAid 2 persones",
+    "name": "キッチンエイドで作る完璧なピザ生地（2人分）"
+  },
+  "mc-pairo": {
+    "src": "Mc Pairó",
+    "name": "マック・パイロー（自家製バーガー）"
+  },
+  "migas": {
+    "src": "Migas",
+    "name": "ミガス（パンくずの炒め物）"
+  },
+  "mongetes-amb-almejas": {
+    "src": "Mongetes amb \"almejas\"",
+    "name": "白いんげん豆とあさりの煮込み"
+  },
+  "musclos-a-la-marinera-estil-asiatic": {
+    "src": "Musclos a la marinera estil asiàtic",
+    "name": "アジア風ムール貝のマリナラ"
+  },
+  "nasu-dengaku-alberginies-amb-miso": {
+    "src": "Nasu dengaku (albergínies amb miso)",
+    "name": "なす田楽"
+  },
+  "nyoquis-de-ricotta": {
+    "src": "Nyoquis de ricotta",
+    "name": "リコッタのニョッキ"
+  },
+  "okonomiyaki": {
+    "src": "Okonomiyaki - Hiroshima",
+    "name": "広島風お好み焼き"
+  },
+  "orada-a-la-sal": {
+    "src": "Orada a la sal",
+    "name": "ヨーロッパヘダイの塩釜焼き"
+  },
+  "pa-d-espelta-amb-nous-i-figues": {
+    "src": "Pa d'espelta amb nous i figues",
+    "name": "くるみといちじくのスペルト小麦パン"
+  },
+  "pa-de-pessic": {
+    "src": "Pa de pessic",
+    "name": "カタルーニャ風スポンジケーキ"
+  },
+  "pad-kra-prao-adaptat": {
+    "src": "Pad Kra-Prao Adaptat",
+    "name": "ガパオ炒め（アレンジ版）"
+  },
+  "pad-thai-de-pollastre": {
+    "src": "Pad Thai de pollastre",
+    "name": "鶏肉のパッタイ"
+  },
+  "pad-thai-llagostins": {
+    "src": "Pad Thai llagostins",
+    "name": "海老のパッタイ"
+  },
+  "pairomesco": {
+    "src": "Pairomesco",
+    "name": "パイロメスコ（わが家のロメスコソース）"
+  },
+  "pancakes": {
+    "src": "Pancakes",
+    "name": "パンケーキ"
+  },
+  "panellets-de-coco": {
+    "src": "Panellets de coco",
+    "name": "ココナッツのパナジェッツ"
+  },
+  "pasta-d-anxoves-magda": {
+    "src": "Pasta d'anxoves Magda",
+    "name": "マグダのアンチョビペースト"
+  },
+  "pastis-de-3-xocolates": {
+    "src": "Pastís de 3 xocolates",
+    "name": "3種のチョコレートケーキ"
+  },
+  "pastis-de-fruits-vermells": {
+    "src": "Pastís de fruits vermells",
+    "name": "ベリーのタルト"
+  },
+  "pastis-de-llimona-magda": {
+    "src": "Pastís de llimona Magda",
+    "name": "マグダのレモンタルト"
+  },
+  "pastis-del-guifre": {
+    "src": "Pastís del Guifré",
+    "name": "ギフレのケーキ"
+  },
+  "patates-americanes": {
+    "src": "Patates americanes",
+    "name": "アメリカ風詰めものポテト"
+  },
+  "pepinillos-en-vinagre": {
+    "src": "Pepinillos en vinagre",
+    "name": "きゅうりのピクルス"
+  },
+  "peus-de-porc": {
+    "src": "Peus de porc",
+    "name": "豚足の煮込み"
+  },
+  "pollastre-amb-gambes": {
+    "src": "Pollastre amb gambes",
+    "name": "鶏肉と海老の煮込み"
+  },
+  "pollastre-en-pepitoria": {
+    "src": "Pollastre en pepitòria",
+    "name": "鶏肉のペピトリア（アーモンドソース煮）"
+  },
+  "pollastre-fregit-japones-karaage": {
+    "src": "Pollastre fregit japonès (Karaage)",
+    "name": "鶏のから揚げ"
+  },
+  "pollastre-teriyaki": {
+    "src": "Pollastre teriyaki",
+    "name": "照り焼きチキン"
+  },
+  "pollo-con-curry-tailandes": {
+    "src": "Pollo con curry tailandes",
+    "name": "タイ風チキンカレー"
+  },
+  "quiche-de-porros-i-gorgonzola": {
+    "src": "Quiche de porros i gorgonzola",
+    "name": "ポロねぎとゴルゴンゾーラのキッシュ"
+  },
+  "ramen-amb-ragu-vega-especiat": {
+    "src": "Hiyashi tantanmen",
+    "name": "冷やし担々麺"
+  },
+  "ramen-caldos": {
+    "src": "Ramen - Caldos",
+    "name": "ラーメン：スープ"
+  },
+  "ramen-complementos": {
+    "src": "Ramen - Complementos",
+    "name": "ラーメン：トッピング"
+  },
+  "recepte-cheesecake": {
+    "src": "Recepte CHEESECAKE",
+    "name": "チーズケーキ"
+  },
+  "receta-carne-cerdo-salsa-gambas": {
+    "src": "Receta Carne Cerdo Salsa Gambas",
+    "name": "豚肉の海老ソース"
+  },
+  "receta-pescado-al-vapor-thai-pla-neung-manow": {
+    "src": "Receta Pescado al Vapor Thai Pla Neung Manow",
+    "name": "タイ風魚のライム蒸し（プラー・ヌン・マナオ）"
+  },
+  "risotto-de-gorgonzola-i-esparrecs": {
+    "src": "Risotto de gorgonzola i espàrrecs",
+    "name": "ゴルゴンゾーラとアスパラガスのリゾット"
+  },
+  "rissotto-d-ordi-amb-carbassa-i-salvia": {
+    "src": "Rissotto d'ordi amb carbassa i sàlvia",
+    "name": "かぼちゃとセージの大麦リゾット"
+  },
+  "roast-beef": {
+    "src": "Roast beef",
+    "name": "ローストビーフ"
+  },
+  "roscos-borratxos": {
+    "src": "Roscos borrachos",
+    "name": "ロスコス・ボラーチョス（お酒風味のリング揚げ菓子）"
+  },
+  "rostit": {
+    "src": "Rostit",
+    "name": "カタルーニャ風ロースト（鶏肉）"
+  },
+  "salsa-dulce-de-chile-para-mojar-nam-jim-gai": {
+    "src": "Salsa Dulce de Chile para Mojar Nam Jim Gai",
+    "name": "タイのスイートチリソース（ナムチムガイ）"
+  },
+  "salsa-espinaler": {
+    "src": "Salsa Espinaler",
+    "name": "エスピナレル風ソース"
+  },
+  "salsa-per-a-tempura": {
+    "src": "Salsa per a tempura",
+    "name": "天つゆ"
+  },
+  "salsa-tailandesa": {
+    "src": "Salsa Tailandesa",
+    "name": "タイ風ソース"
+  },
+  "salsa-teriyaki": {
+    "src": "Salsa Teriyaki",
+    "name": "照り焼きのたれ"
+  },
+  "salsa-tonkatsu": {
+    "src": "Salsa tonkatsu",
+    "name": "とんかつソース"
+  },
+  "sardines-escabetxades": {
+    "src": "Sardines escabetxades",
+    "name": "いわしのエスカベチェ"
+  },
+  "scones": {
+    "src": "Scones",
+    "name": "スコーン"
+  },
+  "sipia-amb-mandonguilles": {
+    "src": "Sípia amb mandonguilles",
+    "name": "甲いかと肉団子の煮込み"
+  },
+  "sipia-amb-patates": {
+    "src": "Sípia amb patates",
+    "name": "甲いかとじゃがいもの煮込み"
+  },
+  "solomillo-de-cerdo-en-salsa-hoisin": {
+    "src": "Solomillo de cerdo en salsa hoisin",
+    "name": "豚ヒレ肉の海鮮醤（ホイシン）ソース"
+  },
+  "sopa-de-celeriac-i-poma": {
+    "src": "Sopa de celeriac i poma",
+    "name": "根セロリとりんごのスープ"
+  },
+  "sopa-de-miso": {
+    "src": "Sopa de miso",
+    "name": "味噌汁"
+  },
+  "sopa-harira": {
+    "src": "Sopa Harira",
+    "name": "ハリラ（モロッコ風スープ）"
+  },
+  "suquet-de-llamantol": {
+    "src": "Suquet de llamàntol",
+    "name": "オマール海老のスケット（カタルーニャ風煮込み）"
+  },
+  "suquet-de-rap": {
+    "src": "Suquet de rap",
+    "name": "あんこうのスケット（カタルーニャ風煮込み）"
+  },
+  "tacos-de-peix": {
+    "src": "Tacos de peix",
+    "name": "フィッシュタコス"
+  },
+  "tassen": {
+    "src": "Tassen",
+    "name": "タッセン（目玉焼き入りホットサンド）"
+  },
+  "tonkatsu": {
+    "src": "Tonkatsu",
+    "name": "とんかつ"
+  },
+  "vedella-al-curri-thai": {
+    "src": "Vedella al curri thai",
+    "name": "牛肉のタイカレー"
+  },
+  "xocolata-desfeta": {
+    "src": "Xocolata desfeta",
+    "name": "スペイン風ホットチョコレート"
+  },
+  "yakisoba": {
+    "src": "Yakisoba",
+    "name": "焼きそば"
+  },
+  "yakisoba-de-marisc-amb-tonyina-estil-tataki-i-bolets-shimeji": {
+    "src": "Yakisoba de marisc amb tonyina estil tataki i bolets shimeji",
+    "name": "海鮮焼きそば まぐろのたたきとしめじ添え"
+  },
+  "yakizake-don": {
+    "src": "Yakizake Don",
+    "name": "焼き鮭丼"
+  }
+}
