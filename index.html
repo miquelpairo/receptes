@@ -1083,25 +1083,40 @@
             return steps.map(t => t.replace(/^(\d+[.)](-\s*|\s+)|[-•*]\s+)/, '').trim()).filter(t => t);
         }
 
-        // Plantilla que es copia per a Gemini. Acaba oberta perquè l'usuari hi escrigui la petició.
-        function buildGeminiPrompt(r) {
-            const bullet = t => '- ' + t;
-            const ingredients = (r.ingredients || []).map(t => t.replace(/^[-•*]\s+/, '').trim()).filter(t => t);
-            const tags = orderTags(r.tags || []);
+        // Plantilla que es copia per a Gemini, en l'idioma de la pàgina. Acaba oberta perquè
+        // l'usuari hi escrigui la petició. Sense traducció vigent, la recepta va en l'original.
+        const PROMPT_CA = {
+            intro: 'Actua com a assistent de cuina basant-te en aquesta recepta.\n'
+                + 'Respecta les quantitats i la base original tret que et demani canviar-les.\n'
+                + 'Respon en l\'idioma en què et faci la pregunta final (si et pregunto en japonès, respon en japonès).',
+            servings: 'Racions: ', tags: 'Notes/Etiquetes: ', sep: ', ',
+            ingredients: 'Ingredients:', steps: 'Elaboració:', request: 'La meva petició és: ',
+        };
+        const PROMPT_JA = {
+            intro: 'このレシピをもとに、料理アシスタントとして答えてください。\n'
+                + '変更をお願いしない限り、元の分量と基本の作り方を守ってください。\n'
+                + '最後の質問と同じ言語で答えてください（日本語で質問したら日本語で答えてください）。',
+            servings: '分量：', tags: 'メモ／タグ：', sep: '、',
+            ingredients: '材料：', steps: '作り方：', request: '質問・お願い：',
+        };
 
-            const head = [r.name];
-            if (r.servings) head.push('Racions: ' + r.servings);
-            if (tags.length) head.push('Notes/Etiquetes: ' + tags.join(', '));
+        function buildGeminiPrompt(r) {
+            const p = jaMode ? PROMPT_JA : PROMPT_CA;
+            const ja = jaOf(r);
+            const text = ja.body || r;
+            const bullet = t => '- ' + t;
+            const ingredients = (text.ingredients || []).map(t => t.replace(/^[-•*]\s+/, '').trim()).filter(t => t);
+            const tags = orderTags(r.tags || []).map(tagText);
+
+            const head = [ja.name ? `${ja.name}（${r.name}）` : r.name];
+            if (r.servings) head.push(p.servings + r.servings);
+            if (tags.length) head.push(p.tags + tags.join(p.sep));
 
             const blocks = [head.join('\n')];
-            if (ingredients.length) blocks.push('Ingredients:\n' + ingredients.map(bullet).join('\n'));
-            blocks.push('Elaboració:\n' + recipeSteps(r.instructions).map(bullet).join('\n'));
+            if (ingredients.length) blocks.push(p.ingredients + '\n' + ingredients.map(bullet).join('\n'));
+            blocks.push(p.steps + '\n' + recipeSteps(text.instructions).map(bullet).join('\n'));
 
-            return 'Actua com a assistent de cuina basant-te en aquesta recepta.\n'
-                + 'Respecta les quantitats i la base original tret que et demani canviar-les.\n'
-                + 'Respon en l\'idioma en què et faci la pregunta final (si et pregunto en japonès, respon en japonès).\n\n'
-                + '---\n' + blocks.join('\n\n') + '\n---\n\n'
-                + 'La meva petició és: ';
+            return p.intro + '\n\n---\n' + blocks.join('\n\n') + '\n---\n\n' + p.request;
         }
 
         // Còpia al porta-retalls; si l'API no hi és o falla, ho prova amb un <textarea> temporal.
