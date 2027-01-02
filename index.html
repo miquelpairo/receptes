@@ -379,6 +379,22 @@
             display: none;
         }
 
+        .recipe-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+        .recipe-head .recipe-title { min-width: 0; overflow-wrap: anywhere; }
+        .gemini-btn {
+            flex: 0 0 auto;
+            margin-top: 5px;
+            padding: 6px 12px;
+            border: 1px solid #cfcfcf;
+            border-radius: 4px;
+            color: var(--text-main);
+            font-size: 0.85em;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .gemini-btn:hover { border-color: var(--accent-color); background: var(--hover-bg); }
+
         /* ---------- Modal formulari recepta ---------- */
         .modal {
             display: none;
@@ -556,6 +572,8 @@
     <script>
         const ADMIN_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCuw_H6nVkSquHwURfn8feYnvfm6R02TN4pnvndS6FXtEFUVsvxjkzc8pUgQiQbwx4kA/exec';
 
+        const GEMINI_URL = 'https://gemini.google.com/app';
+
         // Taxonomia de reserva: només si el JSON encara no porta "taxonomy".
         // La font de veritat és la secció "taxonomy" de receptes_index.json.
         const FALLBACK_TAXONOMY = {
@@ -681,6 +699,8 @@
                 });
 
                 document.getElementById('recipeList').addEventListener('click', (e) => {
+                    const gem = e.target.closest('[data-gemini]');
+                    if (gem) { askGemini(e, gem.dataset.gemini); return; }
                     const goto = e.target.closest('[data-goto]');
                     if (goto) { gotoRecipe(goto.dataset.goto); return; }
                     const editR = e.target.closest('[data-editrec]');
@@ -859,7 +879,10 @@
                     : '';
 
                 card.innerHTML = `
-                    <div class="recipe-title">${esc(r.name)}</div>
+                    <div class="recipe-head">
+                        <div class="recipe-title">${esc(r.name)}</div>
+                        <a class="gemini-btn" href="${GEMINI_URL}" target="_blank" rel="noopener noreferrer" data-gemini="${esc(r.id)}" title="Copia la recepta i obre Gemini" aria-label="Copia la recepta i obre Gemini">✦ Gemini ↗</a>
+                    </div>
                     <div class="tags">${tagsHtml}</div>
                     ${renderLink(r)}
                     ${adminHtml}
@@ -906,6 +929,49 @@
                 btn.style.background = 'var(--accent-color)';
                 btn.style.color = 'var(--bg-color)';
             }
+        }
+
+        // ---------------- Copiar i preguntar a Gemini ----------------
+
+        function recipeToText(r) {
+            const parts = [r.name];
+            if ((r.ingredients || []).length) parts.push('Ingredients:\n' + r.ingredients.map(i => '- ' + i).join('\n'));
+            if (r.instructions) parts.push('Elaboració:\n' + r.instructions);
+            const url = normalizeUrl(r.url);
+            if (url) parts.push('Recepta original: ' + url);
+            return parts.join('\n\n') + '\n\n';   // línia en blanc final per escriure-hi la pregunta
+        }
+
+        // Còpia síncrona: ha d'acabar abans que la pestanya de Gemini prengui el focus.
+        function copySync(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.readOnly = true;
+            ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+            document.body.appendChild(ta);
+            ta.focus({ preventScroll: true });
+            ta.setSelectionRange(0, text.length);
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { /* es prova amb navigator.clipboard */ }
+            ta.remove();
+            return ok;
+        }
+
+        // L'enllaç obre Gemini tot sol; aquí només es copia la recepta abans.
+        async function askGemini(e, id) {
+            const r = allRecipes.find(x => x.id === id);
+            if (!r) return;
+            const text = recipeToText(r);
+            if (copySync(text)) { toast('Recepta copiada. Enganxa-la a Gemini.'); return; }
+            e.preventDefault();
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (err) {
+                toast('No s\'ha pogut copiar la recepta.', false);
+                return;
+            }
+            toast('Recepta copiada. Enganxa-la a Gemini.');
+            window.open(GEMINI_URL, '_blank', 'noopener');
         }
 
         // ---------------- Admin: mode ----------------
