@@ -1,5 +1,5 @@
 {
-  "total": 129,
+  "total": 130,
   "recipes": [
     {
       "name": "Ajoblanco de remolatxa",
@@ -262,6 +262,37 @@
       ],
       "id": "arros-de-marisc",
       "added": "2026-08-09"
+    },
+    {
+      "id": "arros-sec-de-llamantol",
+      "name": "Arròs sec de llamàntol",
+      "source": "Web",
+      "ingredients": [
+        "1 llamàntol viu",
+        "350 g d'arròs",
+        "8-10 gambes grosses pelades",
+        "1 cueta de rap a daus",
+        "1 litre de brou de peix",
+        "1 nyora",
+        "safrà infusionat amb aigua",
+        "1/2 ceba trinxada",
+        "2 grans d'all trinxats",
+        "4 cullerades de tomàquet triturat",
+        "1 cullerada de pebre vermell dolç",
+        "oli d'oliva",
+        "julivert fresc",
+        "sal"
+      ],
+      "instructions": "Netejar i tallar el llamàntol per la meitat començant per la part inferior del cap, sobre una safata per recollir tots els sucs. Amb la part posterior del ganivet, obrir les pinzes.\nEscalfar un bon raig d'oli a la paella i marcar el llamàntol, primer per la part de la closca i després donar-li la volta. Reservar-lo sense coure'l del tot.\nEn el mateix oli, marcar les gambes pelades i els daus de rap. Reservar-ho tot junt.\nAfegir més oli si cal i daurar la ceba trinxada. Afegir-hi l'all trinxat, el tomàquet i, opcionalment, una mica de melsa de sípia. Deixar reduir el sofregit.\nQuan el sofregit sigui ben intens, afegir-hi els daus de rap i posteriorment l'arròs, daurant-lo lleugerament.\nAfegir el brou de peix ben calent i colat, remenar una mica per escampar l'arròs i salar. Deixar que arrenqui el bull a foc fort i després abaixar-ho una mica (temps total de cocció 16-17 minuts).\nMentrestant, infusionar uns brins de safrà en aigua bullent.\nAls 10 minuts de cocció, afegir les gambes, el llamàntol i un mica del safrà infusionat.\nAls 15 minuts de cocció, donar la volta al llamàntol, col·locar-lo definitivament i rectificar de sal si cal.\nPer acabar, donar-li 3-4 minuts de forn en mode grill per daurar la part superior. Deixar reposar uns minuts abans de servir.",
+      "tags": [
+        "Català",
+        "Principal",
+        "Peix",
+        "Arròs",
+        "Miki"
+      ],
+      "added": "2027-01-02",
+      "url": "https://www.elnacional.cat/ca/gourmeteria/receptes/paella-llamantol_28077_117.html"
     },
     {
       "name": "Baba ganoush",
