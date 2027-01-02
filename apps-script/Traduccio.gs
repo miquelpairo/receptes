@@ -1,18 +1,24 @@
 /**
- * Traducció de les receptes al japonès amb Gemini -> receptes_ja.json (GitHub + còpia a Drive).
+ * Traducció de les receptes amb Gemini -> receptes_en.json i receptes_ja.json (GitHub + còpia a Drive).
  *
  * Fitxer independent: fa servir CONFIG i els helpers de GitHub de Code.gs, però no el modifica.
  * Posada en marxa: executar una sola vegada activarTraduccio() des de l'editor.
+ * Per afegir un idioma: una línia més a TR.LANGS (i els textos de la pàgina a index.html).
  *
- * Cada entrada de receptes_ja.json:
+ * Cada entrada dels fitxers de traduccions:
  *   "id": { src, name, hash, ingredients, instructions }
  *     src   nom original que correspon a "name"
  *     hash  empremta del text original traduït; si la recepta s'edita, deixa de coincidir,
  *           la web torna a mostrar l'original i aquí es tradueix de nou.
  */
 
-const JA = {
-  PATH: 'receptes_ja.json',
+const TR = {
+  LANGS: [
+    { code: 'en', label: 'anglès',
+      style: 'a l\'anglès britànic natural d\'un llibre de cuina (culleradeta = tsp, cullerada = tbsp)' },
+    { code: 'ja', label: 'japonès',
+      style: 'al japonès natural d\'un llibre de cuina (culleradeta = 小さじ, cullerada = 大さじ)' },
+  ],
   BATCH_CHARS: 5000,           // text original per crida a Gemini
   TIME_BUDGET_MS: 4 * 60000,   // Apps Script talla als 6 minuts
   MAX_TRIES: 3,                // intents per recepta abans de deixar-la en l'original
@@ -28,36 +34,46 @@ function activarTraduccio() {
 
 /** Tradueix les receptes noves o modificades. Si no n'hi ha cap, no crida Gemini. */
 function translatePending() {
-  const start = Date.now();
+  const deadline = Date.now() + TR.TIME_BUDGET_MS;
   const recipes = githubGetIndex_().obj.recipes || [];
-  const ja = jaGet_().obj;
-  const pending = recipes.filter(r => jaIsPending_(r, ja[r.id]));
+  let error = null;
+  TR.LANGS.forEach(lang => {
+    if (error) return;         // amb la quota esgotada no val la pena provar el següent idioma
+    error = trTranslateLang_(lang, recipes, deadline);
+  });
+  if (error) throw error;
+}
+
+// Torna l'error que ha aturat la feina, o null. El que s'hagi traduït abans queda desat.
+function trTranslateLang_(lang, recipes, deadline) {
+  const current = trGet_(lang).obj;
+  const pending = recipes.filter(r => trIsPending_(r, current[r.id]));
   const updates = {};
   let error = null;
 
-  for (const batch of jaBatches_(pending)) {
-    if (Date.now() - start > JA.TIME_BUDGET_MS) break;
+  for (const batch of trBatches_(pending)) {
+    if (Date.now() > deadline) break;
     try {
-      const result = jaTranslateBatch_(batch);
-      batch.forEach(r => { updates[r.id] = jaEntry_(r, ja[r.id], result[r.id]); });
+      const result = trTranslateBatch_(batch, lang);
+      batch.forEach(r => { updates[r.id] = trEntry_(r, current[r.id], result[r.id]); });
     } catch (e) {
-      error = e;     // quota o servei caigut: es desa el que hi ha i es reprèn a la pròxima hora
+      error = e;
       break;
     }
   }
 
   const done = Object.keys(updates).length;
   const ids = new Set(recipes.map(r => r.id));
-  const orphans = Object.keys(ja).filter(id => !ids.has(id));
-  if (done || orphans.length) jaSave_(updates, orphans);
+  const orphans = Object.keys(current).filter(id => !ids.has(id));
+  if (done || orphans.length) trSave_(lang, updates, orphans);
 
-  Logger.log('Traduccions fetes: %s. Pendents: %s.', done, pending.length - done);
-  if (error) throw error;
+  Logger.log('Traduccions a l\'idioma ' + lang.code + ': ' + done + ' fetes, ' + (pending.length - done) + ' pendents.');
+  return error;
 }
 
-function jaIsPending_(r, t) {
+function trIsPending_(r, t) {
   if (!t || t.hash !== recipeHash_(r)) return true;
-  return !t.instructions && (t.tries || 0) < JA.MAX_TRIES;
+  return !t.instructions && (t.tries || 0) < TR.MAX_TRIES;
 }
 
 // Mateixa funció que recipeHash a index.html: han de donar el mateix resultat.
@@ -68,19 +84,19 @@ function recipeHash_(r) {
   return h.toString(36);
 }
 
-function jaBatches_(recipes) {
+function trBatches_(recipes) {
   const batches = [];
   let size = Infinity;
   recipes.forEach(r => {
     const n = JSON.stringify([r.name, r.ingredients, r.instructions]).length;
-    if (size + n > JA.BATCH_CHARS) { batches.push([]); size = 0; }
+    if (size + n > TR.BATCH_CHARS) { batches.push([]); size = 0; }
     batches[batches.length - 1].push(r);
     size += n;
   });
   return batches;
 }
 
-function jaEntry_(r, old, t) {
+function trEntry_(r, old, t) {
   const hash = recipeHash_(r);
   const entry = { src: r.name, hash: hash };
   const sameName = old && old.src === r.name && old.name;
@@ -94,12 +110,12 @@ function jaEntry_(r, old, t) {
     return entry;
   }
   // Si en un ingredient es perd alguna xifra, es deixa l'original: una quantitat no pot canviar.
-  entry.ingredients = source.map((s, i) => jaKeepsNumbers_(s, t.ingredients[i]) ? String(t.ingredients[i]).trim() : s);
+  entry.ingredients = source.map((s, i) => trKeepsNumbers_(s, t.ingredients[i]) ? String(t.ingredients[i]).trim() : s);
   entry.instructions = String(t.instructions).trim();
   return entry;
 }
 
-function jaKeepsNumbers_(source, translated) {
+function trKeepsNumbers_(source, translated) {
   const numbers = s => String(s).normalize('NFKC').match(/\d+/g) || [];
   const left = numbers(translated);
   return numbers(source).every(n => {
@@ -110,7 +126,7 @@ function jaKeepsNumbers_(source, translated) {
   });
 }
 
-function jaTranslateBatch_(batch) {
+function trTranslateBatch_(batch, lang) {
   const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   if (!apiKey) throw new Error('Falta la Script Property GEMINI_API_KEY.');
 
@@ -118,7 +134,7 @@ function jaTranslateBatch_(batch) {
     id: r.id, name: r.name, ingredients: r.ingredients || [], instructions: r.instructions || '',
   }));
   const prompt =
-    'Tradueix aquestes receptes (en català o castellà) al japonès natural d\'un llibre de cuina.\n' +
+    'Tradueix aquestes receptes (en català o castellà) ' + lang.style + '.\n' +
     'Torna NOMÉS un array JSON amb un objecte per recepta: {"id","name","ingredients","instructions"}.\n' +
     '- "id": copia\'l tal qual.\n' +
     '- "ingredients": mateix nombre d\'elements i mateix ordre que l\'original.\n' +
@@ -161,12 +177,14 @@ function jaTranslateBatch_(batch) {
   return byId;
 }
 
-function jaUrl_() {
-  return 'https://api.github.com/repos/' + CONFIG.GITHUB_OWNER + '/' + CONFIG.GITHUB_REPO + '/contents/' + JA.PATH;
+function trPath_(lang) { return 'receptes_' + lang.code + '.json'; }
+
+function trUrl_(lang) {
+  return 'https://api.github.com/repos/' + CONFIG.GITHUB_OWNER + '/' + CONFIG.GITHUB_REPO + '/contents/' + trPath_(lang);
 }
 
-function jaGet_() {
-  const res = UrlFetchApp.fetch(jaUrl_() + '?ref=' + CONFIG.GITHUB_BRANCH,
+function trGet_(lang) {
+  const res = UrlFetchApp.fetch(trUrl_(lang) + '?ref=' + CONFIG.GITHUB_BRANCH,
     { method: 'get', headers: githubHeaders_(), muteHttpExceptions: true });
   const code = res.getResponseCode();
   if (code === 404) return { obj: {}, sha: undefined };
@@ -177,23 +195,23 @@ function jaGet_() {
 }
 
 // El bloqueig només cobreix el desat, perquè traduir no impedeixi desar receptes des de la web.
-function jaSave_(updates, orphans) {
+function trSave_(lang, updates, orphans) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const { obj, sha } = jaGet_();
+    const { obj, sha } = trGet_(lang);
     Object.assign(obj, updates);
     orphans.forEach(id => { delete obj[id]; });
     const sorted = {};
     Object.keys(obj).sort().forEach(id => { sorted[id] = obj[id]; });
     const jsonStr = JSON.stringify(sorted, null, 2);
 
-    const res = UrlFetchApp.fetch(jaUrl_(), {
+    const res = UrlFetchApp.fetch(trUrl_(lang), {
       method: 'put',
       headers: githubHeaders_(),
       contentType: 'application/json',
       payload: JSON.stringify({
-        message: 'Traduccions al japonès: ' + Object.keys(updates).length + ' recepta/es',
+        message: 'Traduccions (' + lang.label + '): ' + Object.keys(updates).length + ' recepta/es',
         content: Utilities.base64Encode(jsonStr, Utilities.Charset.UTF_8),
         sha: sha,
         branch: CONFIG.GITHUB_BRANCH,
@@ -204,9 +222,9 @@ function jaSave_(updates, orphans) {
     if (code !== 200 && code !== 201) throw new Error('GitHub PUT ' + code + ': ' + res.getContentText().slice(0, 200));
 
     const folder = DriveApp.getFolderById(CONFIG.MIRROR_FOLDER_ID);
-    const it = folder.getFilesByName(JA.PATH);
+    const it = folder.getFilesByName(trPath_(lang));
     if (it.hasNext()) it.next().setContent(jsonStr);
-    else folder.createFile(JA.PATH, jsonStr, 'application/json');
+    else folder.createFile(trPath_(lang), jsonStr, 'application/json');
   } finally {
     lock.releaseLock();
   }

@@ -253,7 +253,11 @@
         .compact-tags { display:block; font-size:0.78em; color:var(--text-muted,#888); margin-top:2px; }
         .name-orig { display:block; font-size:0.55em; font-weight:400; letter-spacing:0; line-height:1.4; color:var(--text-muted); }
         .compact-name .name-orig { font-size:0.8em; }
-        .ja-note { margin:-10px 0 20px; font-size:0.85em; color:var(--text-muted); }
+        .lang-switch { display:flex; justify-content:flex-end; gap:4px; margin-bottom:20px; }
+        .lang-switch button { background:none; border:none; border-bottom:2px solid transparent; padding:8px 10px; font-family:inherit; font-size:0.9em; color:var(--text-muted); cursor:pointer; }
+        .lang-switch button:hover { color:var(--text-main); }
+        .lang-switch button.on { color:var(--text-main); font-weight:600; border-bottom-color:var(--accent-color); }
+        .tr-note { margin:-10px 0 20px; font-size:0.85em; color:var(--text-muted); }
         .recipe-card.flash { outline:2px solid var(--accent-color); outline-offset:2px; }
         .recipe-card {
             border: 1px solid var(--border-color);
@@ -517,6 +521,12 @@
 </head>
 <body>
     <div class="container">
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Idioma / Language / 言語">
+            <button type="button" data-lang="ca" lang="ca" class="on" aria-pressed="true">Català</button>
+            <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+            <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+        </div>
+
         <h1>Buscador de Receptes</h1>
 
         <p class="intro">
@@ -552,7 +562,6 @@
                 <div class="list-header">
                     <div id="count">Carregant receptes...</div>
                     <div class="view-toggle">
-                        <button id="jaToggle" aria-pressed="false" title="Mostra les receptes en japonès"><span lang="ja">日本語</span></button>
                         <button id="viewCards" title="Vista de targetes">▦ Targetes</button>
                         <button id="viewCompact" class="on" title="Vista compacta">☰ Compacta</button>
                     </div>
@@ -675,7 +684,7 @@
             const url = normalizeUrl(r.url);
             if (!url) return '';
             const host = new URL(url).hostname.replace(/^www\./, '');
-            return `<div class="recipe-link">${jaMode ? '元のレシピ：' : 'Recepta original: '}<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host)} ↗</a></div>`;
+            return `<div class="recipe-link">${txt('source')}<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host)} ↗</a></div>`;
         }
 
         // Estat admin
@@ -735,7 +744,10 @@
                 });
 
                 document.getElementById('adminToggle').addEventListener('click', toggleAdmin);
-                document.getElementById('jaToggle').addEventListener('click', () => setJapanese(!jaMode));
+                document.getElementById('langSwitch').addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-lang]');
+                    if (btn) setLang(btn.dataset.lang);
+                });
                 document.getElementById('viewCards').addEventListener('click', () => setViewMode('cards'));
                 document.getElementById('viewCompact').addEventListener('click', () => setViewMode('compact'));
                 document.getElementById('newRecipeBtn').addEventListener('click', openCreateForm);
@@ -813,7 +825,7 @@
         // ---------------- Filtres ----------------
 
         // ---------------- Estat a la URL ----------------
-        // ?lang=ja &tags=japones,peix &q=text &vista=targetes &recepta=id
+        // ?lang=en|ja &tags=japones,peix &q=text &vista=targetes &recepta=id
         // Només hi surt el que és diferent de la vista inicial.
         let linkedRecipe = '';         // recepta oberta des de la llista o des d'un enllaç
         let urlReady = false;          // fins que no s'ha llegit la URL, no s'hi escriu
@@ -823,7 +835,7 @@
         function stateUrl() {
             const enc = encodeURIComponent;
             const parts = [];
-            if (jaMode) parts.push('lang=ja');
+            if (lang !== 'ca') parts.push('lang=' + lang);
             if (activeTags.size) parts.push('tags=' + orderTags([...activeTags]).map(t => enc(tagSlug(t))).join(','));
             if (searchTerm.trim()) parts.push('q=' + enc(searchTerm.trim()));
             if (linkedRecipe) parts.push('recepta=' + enc(linkedRecipe));
@@ -864,7 +876,7 @@
             const id = params.get('recepta') || '';
             const recipe = allRecipes.find(r => r.id === id);
             setViewMode(recipe || params.get('vista') === 'targetes' ? 'cards' : 'compact');
-            await setJapanese(params.get('lang') === 'ja');
+            await setLang(params.get('lang') || 'ca');
 
             if (recipe) {
                 // La recepta enllaçada s'ha de veure encara que els filtres l'amaguin.
@@ -877,7 +889,7 @@
                 linkedRecipe = id;
                 scrollToRecipe(id, 'auto');
             } else if (id) {
-                toast(jaMode ? 'このレシピは見つかりませんでした。' : 'No s\'ha trobat la recepta de l\'enllaç.', false);
+                toast(txt('notFound'), false);
             }
             urlReady = true;
             writeUrl('replaceState');
@@ -930,68 +942,121 @@
             applyFilters();
         }
 
-        // ---------------- Receptes en japonès ----------------
-        // receptes_ja.json l'omple apps-script/Traduccio.gs; es carrega el primer cop que es demana.
-        let jaMode = false;
-        let jaData = null;
+        // ---------------- Idiomes ----------------
+        // Català és la pàgina i les receptes originals. Les traduccions són a receptes_<idioma>.json:
+        // les omple apps-script/Traduccio.gs i es carreguen el primer cop que es demanen.
+        let lang = 'ca';
+        const translations = {};       // { en: {...}, ja: {...} }
+
+        const TEXTS = {
+            ca: {
+                found: n => `${n} receptes trobades`,
+                source: 'Recepta original: ', ingredients: 'Ingredients',
+                open: 'Veure la recepta', close: 'Tancar recepta',
+                gemini: 'Copia la recepta i obre Gemini',
+                copied: 'Recepta copiada! Enganxa-la a Gemini i escriu la teva pregunta al final.',
+                copyFailed: 'No s\'ha pogut copiar la recepta. Torna-ho a provar.',
+                notFound: 'No s\'ha trobat la recepta de l\'enllaç.',
+                loadFailed: 'No s\'han pogut carregar les traduccions.',
+            },
+            en: {
+                found: n => `${n} ${n === 1 ? 'recipe' : 'recipes'} found`,
+                source: 'Original recipe: ', ingredients: 'Ingredients',
+                open: 'View recipe', close: 'Close recipe',
+                gemini: 'Copy the recipe and open Gemini',
+                copied: 'Recipe copied! Paste it into Gemini and write your question at the end.',
+                copyFailed: 'The recipe could not be copied. Please try again.',
+                notFound: 'The recipe in the link was not found.',
+                loadFailed: 'The translations could not be loaded.',
+                translated: 'Automatic translation', pending: 'Not translated yet (showing the original)',
+            },
+            ja: {
+                found: n => `${n}件のレシピ`,
+                source: '元のレシピ：', ingredients: '材料',
+                open: '作り方を見る', close: '閉じる',
+                gemini: 'レシピをコピーしてGeminiを開く',
+                copied: 'コピーしました！Geminiに貼り付けて、最後に質問を書いてください。',
+                copyFailed: 'レシピをコピーできませんでした。もう一度お試しください。',
+                notFound: 'このレシピは見つかりませんでした。',
+                loadFailed: '翻訳を読み込めませんでした。',
+                translated: '自動翻訳', pending: '未翻訳（原文を表示）',
+            },
+        };
+        const txt = key => TEXTS[lang][key];
 
         // Etiquetes i eixos. Una etiqueta nova que no hi sigui es mostra tal com està escrita.
-        const JA_TAGS = {
-            'Cuina': '料理の系統', 'Estil asiàtic': 'アジア料理', 'Tipus de plat': '料理の種類',
-            'Ingredient': '主な食材', 'Base': 'ベース', 'Família': '家族', 'Altres': 'その他',
-            'Català': 'カタルーニャ', 'Asiàtic': 'アジア', 'Italià': 'イタリア', 'Internacional': '各国料理',
-            'Extremeny': 'エストレマドゥーラ', 'Espanyola': 'スペイン',
-            'Japonès': '日本', 'Xinès': '中国', 'Thai': 'タイ',
-            'Principal': 'メイン', 'Entrant': '前菜', 'Postres': 'デザート', 'Salsa': 'ソース', 'Rebosteria': '焼き菓子',
-            'Carn': '肉', 'Peix': '魚介', 'Vegetarià': 'ベジタリアン', 'Arròs': '米', 'Pasta': '麺・パスタ',
-            'Àvia': 'おばあちゃん', 'Erola': 'エロラ', 'Miki': 'ミキ', 'Magda': 'マグダ', 'Miquelet': 'ミケレット', 'Vera': 'ベラ',
+        const TAG_NAMES = {
+            en: {
+                'Cuina': 'Cuisine', 'Estil asiàtic': 'Asian style', 'Tipus de plat': 'Type of dish',
+                'Ingredient': 'Main ingredient', 'Base': 'Base', 'Família': 'Family', 'Altres': 'Other',
+                'Català': 'Catalan', 'Asiàtic': 'Asian', 'Italià': 'Italian', 'Internacional': 'International',
+                'Extremeny': 'Extremaduran', 'Espanyola': 'Spanish',
+                'Japonès': 'Japanese', 'Xinès': 'Chinese', 'Thai': 'Thai',
+                'Principal': 'Main', 'Entrant': 'Starter', 'Postres': 'Dessert', 'Salsa': 'Sauce', 'Rebosteria': 'Baking',
+                'Carn': 'Meat', 'Peix': 'Fish & seafood', 'Vegetarià': 'Vegetarian', 'Arròs': 'Rice', 'Pasta': 'Pasta & noodles',
+                'Àvia': 'Grandma',
+            },
+            ja: {
+                'Cuina': '料理の系統', 'Estil asiàtic': 'アジア料理', 'Tipus de plat': '料理の種類',
+                'Ingredient': '主な食材', 'Base': 'ベース', 'Família': '家族', 'Altres': 'その他',
+                'Català': 'カタルーニャ', 'Asiàtic': 'アジア', 'Italià': 'イタリア', 'Internacional': '各国料理',
+                'Extremeny': 'エストレマドゥーラ', 'Espanyola': 'スペイン',
+                'Japonès': '日本', 'Xinès': '中国', 'Thai': 'タイ',
+                'Principal': 'メイン', 'Entrant': '前菜', 'Postres': 'デザート', 'Salsa': 'ソース', 'Rebosteria': '焼き菓子',
+                'Carn': '肉', 'Peix': '魚介', 'Vegetarià': 'ベジタリアン', 'Arròs': '米', 'Pasta': '麺・パスタ',
+                'Àvia': 'おばあちゃん', 'Erola': 'エロラ', 'Miki': 'ミキ', 'Magda': 'マグダ', 'Miquelet': 'ミケレット', 'Vera': 'ベラ',
+            },
         };
-        const tagText = t => (jaMode && JA_TAGS[t]) || t;
+        const tagText = t => (TAG_NAMES[lang] && TAG_NAMES[lang][t]) || t;
 
-        // Textos fixos de la pàgina: [selector, propietat, text en japonès]
-        const JA_UI = [
-            ['title', 'textContent', 'レシピ検索'],
-            ['h1', 'textContent', 'レシピ検索'],
-            ['.intro', 'innerHTML', 'わが家のレシピ集です。家族のレシピと、日々作っている料理をひとつにまとめました。<strong>カタルーニャ</strong>、<strong>エストレマドゥーラ</strong>、<strong>アジア</strong>、<strong>イタリア</strong>の料理（メイン、前菜、デザート、ソース）があります。上の検索欄で料理名や材料から探すか、横の<strong>タグ</strong>で絞り込めます（複数の組み合わせも可能）。レシピ内のタグをクリックすると、似た料理が見つかります。'],
-            ['#searchInput', 'placeholder', '料理名、材料、タグで検索…'],
-            ['#searchClear', 'title', '検索をクリア'],
-            ['#searchClear', 'ariaLabel', '検索をクリア'],
-            ['#filtersLabel', 'textContent', '絞り込み'],
-            ['#clearFilters', 'textContent', '絞り込みを解除'],
-            ['#viewCards', 'textContent', '▦ カード'],
-            ['#viewCards', 'title', 'カード表示'],
-            ['#viewCompact', 'textContent', '☰ 一覧'],
-            ['#viewCompact', 'title', '一覧表示'],
-            ['#jaToggle', 'title', '元の言語に戻す'],
-            ['#toTop', 'title', 'ページの先頭へ'],
-            ['#toTop', 'ariaLabel', 'ページの先頭へ'],
+        // Textos fixos de la pàgina: [selector, propietat, traduccions]
+        const PAGE_TEXTS = [
+            ['title', 'textContent', { en: 'Recipe Finder', ja: 'レシピ検索' }],
+            ['h1', 'textContent', { en: 'Recipe Finder', ja: 'レシピ検索' }],
+            ['.intro', 'innerHTML', {
+                en: 'Our home recipe collection: the family recipes and the ones we keep cooking, all in one place. You will find <strong>Catalan</strong>, <strong>Extremaduran</strong>, <strong>Asian</strong> and <strong>Italian</strong> dishes — mains, starters, desserts and sauces. Search by name or ingredient in the search bar, or filter by <strong>tags</strong> at the side (you can combine several). You can also click a tag inside a recipe to find similar ones.',
+                ja: 'わが家のレシピ集です。家族のレシピと、日々作っている料理をひとつにまとめました。<strong>カタルーニャ</strong>、<strong>エストレマドゥーラ</strong>、<strong>アジア</strong>、<strong>イタリア</strong>の料理（メイン、前菜、デザート、ソース）があります。上の検索欄で料理名や材料から探すか、横の<strong>タグ</strong>で絞り込めます（複数の組み合わせも可能）。レシピ内のタグをクリックすると、似た料理が見つかります。',
+            }],
+            ['#searchInput', 'placeholder', { en: 'Search by name, ingredient, tag...', ja: '料理名、材料、タグで検索…' }],
+            ['#searchClear', 'title', { en: 'Clear search', ja: '検索をクリア' }],
+            ['#searchClear', 'ariaLabel', { en: 'Clear search', ja: '検索をクリア' }],
+            ['#filtersLabel', 'textContent', { en: 'Filters', ja: '絞り込み' }],
+            ['#clearFilters', 'textContent', { en: 'Clear filters', ja: '絞り込みを解除' }],
+            ['#viewCards', 'textContent', { en: '▦ Cards', ja: '▦ カード' }],
+            ['#viewCards', 'title', { en: 'Card view', ja: 'カード表示' }],
+            ['#viewCompact', 'textContent', { en: '☰ Compact', ja: '☰ 一覧' }],
+            ['#viewCompact', 'title', { en: 'Compact view', ja: '一覧表示' }],
+            ['#toTop', 'title', { en: 'Back to top', ja: 'ページの先頭へ' }],
+            ['#toTop', 'ariaLabel', { en: 'Back to top', ja: 'ページの先頭へ' }],
         ];
-        const originalUI = JA_UI.map(([sel, prop]) => document.querySelector(sel)[prop]);
+        const originalTexts = PAGE_TEXTS.map(([sel, prop]) => document.querySelector(sel)[prop]);
 
-        function translateUI() {
-            JA_UI.forEach(([sel, prop, ja], i) => {
-                document.querySelector(sel)[prop] = jaMode ? ja : originalUI[i];
+        function translatePage() {
+            PAGE_TEXTS.forEach(([sel, prop, tr], i) => {
+                document.querySelector(sel)[prop] = tr[lang] || originalTexts[i];
             });
-            document.documentElement.lang = jaMode ? 'ja' : 'ca';
+            document.documentElement.lang = lang;
+            document.querySelectorAll('#langSwitch [data-lang]').forEach(b => {
+                b.classList.toggle('on', b.dataset.lang === lang);
+                b.setAttribute('aria-pressed', b.dataset.lang === lang);
+            });
         }
 
-        async function setJapanese(on) {
-            if (on === jaMode) return;
-            if (!jaData) {
+        async function setLang(next) {
+            if (!TEXTS[next]) next = 'ca';
+            if (next === lang) return;
+            if (next !== 'ca' && !translations[next]) {
                 try {
-                    const res = await fetch('receptes_ja.json');
+                    const res = await fetch('receptes_' + next + '.json');
                     if (!res.ok) throw new Error('HTTP ' + res.status);
-                    jaData = await res.json();
+                    translations[next] = await res.json();
                 } catch (e) {
-                    toast('No s\'han pogut carregar les traduccions.', false);
+                    toast(txt('loadFailed'), false);
                     return;
                 }
             }
-            jaMode = on;
-            const btn = document.getElementById('jaToggle');
-            btn.classList.toggle('on', jaMode);
-            btn.setAttribute('aria-pressed', jaMode);
-            translateUI();
+            lang = next;
+            translatePage();
             buildFilterBar();
             applyFilters();
         }
@@ -1005,8 +1070,8 @@
         }
 
         // Traducció vigent: { name, body }. Si la recepta ha canviat, no es mostra la versió antiga.
-        function jaOf(r) {
-            const t = jaMode && jaData[r.id];
+        function trOf(r) {
+            const t = lang !== 'ca' && translations[lang][r.id];
             if (!t) return {};
             return {
                 name: t.src === r.name ? t.name : '',
@@ -1014,10 +1079,10 @@
             };
         }
 
-        function nameHtml(r, ja) {
-            return ja.name
-                ? `<span lang="ja">${esc(ja.name)}</span><span class="name-orig">${esc(r.name)}</span>`
-                : esc(r.name);
+        function nameHtml(r, tr) {
+            if (!tr.name) return esc(r.name);
+            const orig = tr.name === r.name ? '' : `<span class="name-orig" lang="ca">${esc(r.name)}</span>`;
+            return `<span lang="${lang}">${esc(tr.name)}</span>${orig}`;
         }
 
         // De la vista compacta a la targeta completa (canvia a targetes i hi salta).
@@ -1041,9 +1106,9 @@
         function currentFiltered() {
             const terms = norm(searchTerm).split(' ').filter(t => t.length > 0);
             return allRecipes.filter(r => {
-                const ja = jaOf(r);
-                const jaText = `${ja.name || ''} ${r.tags.map(tagText).join(' ')} ${ja.body ? ja.body.ingredients.join(' ') + ' ' + ja.body.instructions : ''}`;
-                const hay = norm(`${r.name} ${r.ingredients.join(' ')} ${r.tags.join(' ')} ${r.instructions} ${jaText}`);
+                const tr = trOf(r);
+                const trText = `${tr.name || ''} ${r.tags.map(tagText).join(' ')} ${tr.body ? tr.body.ingredients.join(' ') + ' ' + tr.body.instructions : ''}`;
+                const hay = norm(`${r.name} ${r.ingredients.join(' ')} ${r.tags.join(' ')} ${r.instructions} ${trText}`);
                 const textOk = terms.every(t => hay.includes(t));
                 const tagsOk = [...activeTags].every(t => (r.tags || []).includes(t));
                 return textOk && tagsOk;
@@ -1078,13 +1143,13 @@
         function displayRecipes(recipes) {
             const list = document.getElementById('recipeList');
             const count = document.getElementById('count');
-            count.textContent = jaMode ? `${recipes.length}件のレシピ` : `${recipes.length} receptes trobades`;
+            count.textContent = txt('found')(recipes.length);
 
             if (viewMode === 'compact') {
                 list.className = 'compact-list';
                 list.innerHTML = recipes.map(r => {
                     const tags = orderTags(r.tags || []).map(tagText).join(' · ');
-                    return `<button class="compact-item" data-goto="${esc(r.id)}"><span class="compact-name">${nameHtml(r, jaOf(r))}</span>${tags ? `<span class="compact-tags">${esc(tags)}</span>` : ''}</button>`;
+                    return `<button class="compact-item" data-goto="${esc(r.id)}"><span class="compact-name">${nameHtml(r, trOf(r))}</span>${tags ? `<span class="compact-tags">${esc(tags)}</span>` : ''}</button>`;
                 }).join('');
                 return;
             }
@@ -1109,32 +1174,30 @@
 
                 const editorHtml = (isAdmin() && editingId === r.id) ? renderEditor(r) : '';
 
-                const gemLabel = jaMode ? 'レシピをコピーしてGeminiを開く' : 'Copia la recepta i obre Gemini';
-                const ja = jaOf(r);
-                const text = ja.body || r;
-                const lang = ja.body ? ' lang="ja"' : ' lang="ca"';
-                const jaNote = !jaMode ? '' : `<div class="ja-note">${ja.body
-                    ? '自動翻訳'
-                    : '未翻訳（原文を表示）'}</div>`;
+                const gemLabel = txt('gemini');
+                const tr = trOf(r);
+                const text = tr.body || r;
+                const langAttr = ` lang="${tr.body ? lang : 'ca'}"`;
+                const trNote = lang === 'ca' ? '' : `<div class="tr-note">${txt(tr.body ? 'translated' : 'pending')}</div>`;
 
                 const ingHtml = text.ingredients.length > 0
-                    ? `<div class="ingredients"${lang}><h3>${ja.body ? '材料' : 'Ingredients'}</h3><ul>${text.ingredients.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`
+                    ? `<div class="ingredients"${langAttr}><h3>${tr.body ? txt('ingredients') : TEXTS.ca.ingredients}</h3><ul>${text.ingredients.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`
                     : '';
 
                 card.innerHTML = `
                     <div class="recipe-head">
-                        <div class="recipe-title">${nameHtml(r, ja)}</div>
+                        <div class="recipe-title">${nameHtml(r, tr)}</div>
                         <a class="gemini-btn" href="${GEMINI_URL}" target="_blank" rel="noopener noreferrer" data-gemini="${esc(r.id)}" title="${gemLabel}" aria-label="${gemLabel}">✦ Gemini ↗</a>
                     </div>
                     <div class="tags">${tagsHtml}</div>
                     ${renderLink(r)}
                     ${adminHtml}
                     ${editorHtml}
-                    ${jaNote}
+                    ${trNote}
                     ${ingHtml}
                     <div class="instructions-wrapper">
-                        <button class="toggle-btn" onclick="toggleInstructions(${index})">${jaMode ? '作り方を見る' : 'Veure la recepta'}</button>
-                        <div class="instructions" id="inst-${index}"${lang}>${esc(text.instructions)}</div>
+                        <button class="toggle-btn" onclick="toggleInstructions(${index})">${txt('open')}</button>
+                        <div class="instructions" id="inst-${index}"${langAttr}>${esc(text.instructions)}</div>
                     </div>
                 `;
                 list.appendChild(card);
@@ -1164,12 +1227,12 @@
             const btn = el.previousElementSibling;
             if (el.style.display === 'block') {
                 el.style.display = 'none';
-                btn.innerHTML = jaMode ? '作り方を見る' : 'Veure la recepta';
+                btn.innerHTML = txt('open');
                 btn.style.background = 'transparent';
                 btn.style.color = 'var(--accent-color)';
             } else {
                 el.style.display = 'block';
-                btn.innerHTML = jaMode ? '閉じる' : 'Tancar recepta';
+                btn.innerHTML = txt('close');
                 btn.style.background = 'var(--accent-color)';
                 btn.style.color = 'var(--bg-color)';
             }
@@ -1198,30 +1261,40 @@
 
         // Plantilla que es copia per a Gemini, en l'idioma de la pàgina. Acaba oberta perquè
         // l'usuari hi escrigui la petició. Sense traducció vigent, la recepta va en l'original.
-        const PROMPT_CA = {
-            intro: 'Actua com a assistent de cuina basant-te en aquesta recepta.\n'
-                + 'Respecta les quantitats i la base original tret que et demani canviar-les.\n'
-                + 'Respon en l\'idioma en què et faci la pregunta final (si et pregunto en japonès, respon en japonès).',
-            servings: 'Racions: ', tags: 'Notes/Etiquetes: ', sep: ', ',
-            ingredients: 'Ingredients:', steps: 'Elaboració:', request: 'La meva petició és: ',
-        };
-        const PROMPT_JA = {
-            intro: 'このレシピをもとに、料理アシスタントとして答えてください。\n'
-                + '変更をお願いしない限り、元の分量と基本の作り方を守ってください。\n'
-                + '最後の質問と同じ言語で答えてください（日本語で質問したら日本語で答えてください）。',
-            servings: '分量：', tags: 'メモ／タグ：', sep: '、',
-            ingredients: '材料：', steps: '作り方：', request: '質問・お願い：',
+        const PROMPTS = {
+            ca: {
+                intro: 'Actua com a assistent de cuina basant-te en aquesta recepta.\n'
+                    + 'Respecta les quantitats i la base original tret que et demani canviar-les.\n'
+                    + 'Respon en l\'idioma en què et faci la pregunta final (si et pregunto en japonès, respon en japonès).',
+                servings: 'Racions: ', tags: 'Notes/Etiquetes: ', sep: ', ',
+                ingredients: 'Ingredients:', steps: 'Elaboració:', request: 'La meva petició és: ',
+            },
+            en: {
+                intro: 'Act as a cooking assistant, based on this recipe.\n'
+                    + 'Keep to the original quantities and method unless I ask you to change them.\n'
+                    + 'Reply in the language of my final question (if I ask in Japanese, reply in Japanese).',
+                servings: 'Servings: ', tags: 'Notes/Tags: ', sep: ', ',
+                ingredients: 'Ingredients:', steps: 'Method:', request: 'My request is: ',
+            },
+            ja: {
+                intro: 'このレシピをもとに、料理アシスタントとして答えてください。\n'
+                    + '変更をお願いしない限り、元の分量と基本の作り方を守ってください。\n'
+                    + '最後の質問と同じ言語で答えてください（日本語で質問したら日本語で答えてください）。',
+                servings: '分量：', tags: 'メモ／タグ：', sep: '、',
+                ingredients: '材料：', steps: '作り方：', request: '質問・お願い：',
+            },
         };
 
         function buildGeminiPrompt(r) {
-            const p = jaMode ? PROMPT_JA : PROMPT_CA;
-            const ja = jaOf(r);
-            const text = ja.body || r;
+            const p = PROMPTS[lang];
+            const tr = trOf(r);
+            const text = tr.body || r;
             const bullet = t => '- ' + t;
             const ingredients = (text.ingredients || []).map(t => t.replace(/^[-•*]\s+/, '').trim()).filter(t => t);
             const tags = orderTags(r.tags || []).map(tagText);
 
-            const head = [ja.name ? `${ja.name}（${r.name}）` : r.name];
+            const sameName = !tr.name || tr.name === r.name;
+            const head = [sameName ? r.name : lang === 'ja' ? `${tr.name}（${r.name}）` : `${tr.name} (${r.name})`];
             if (r.servings) head.push(p.servings + r.servings);
             if (tags.length) head.push(p.tags + tags.join(p.sep));
 
@@ -1257,10 +1330,10 @@
             const r = allRecipes.find(x => x.id === id);
             if (!r) return;
             if (!await copyText(buildGeminiPrompt(r))) {
-                toast(jaMode ? 'レシピをコピーできませんでした。もう一度お試しください。' : 'No s\'ha pogut copiar la recepta. Torna-ho a provar.', false);
+                toast(txt('copyFailed'), false);
                 return;
             }
-            toast(jaMode ? 'コピーしました！Geminiに貼り付けて、最後に質問を書いてください。' : 'Recepta copiada! Enganxa-la a Gemini i escriu la teva pregunta al final.');
+            toast(txt('copied'));
             window.open(GEMINI_URL, '_blank', 'noopener,noreferrer');
         }
 

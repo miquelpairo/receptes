@@ -29,9 +29,9 @@ Receptari familiar i personal: una web estàtica (GitHub Pages) amb buscador i f
 
 - Cerca per text (amb una ✕ per esborrar-la) i filtres per etiquetes, agrupats per eixos.
 - Vista compacta (per defecte) o vista de targetes. En clicar una recepta de la compacta se n'obre la targeta.
-- **Preguntar a Gemini:** el botó «✦ Gemini ↗», al costat del títol de cada recepta, la copia al porta-retalls dins d'una plantilla de prompt i obre Gemini en una pestanya nova. Només cal enganxar-la i escriure la petició al final, en qualsevol idioma. Amb 日本語 activat, la plantilla i la recepta es copien en japonès. No cal contrasenya ni fa servir la clau de l'API.
-- **日本語:** mostra la web i les receptes en japonès (textos de la pàgina, etiquetes, títol, ingredients i elaboració), amb el nom original a sota. Els noms de les etiquetes són a `JA_TAGS`, dins d'`index.html`; una etiqueta nova surt sense traduir fins que s'hi afegeix. Si una recepta encara no està traduïda, o s'ha editat des de llavors, se'n mostra el text original.
-- **Enllaços directes:** l'adreça recull l'idioma, els filtres, la cerca, la vista i la recepta oberta, i es pot copiar i enviar. Paràmetres: `lang=ja`, `tags=japones,peix` (sense accents, separades per comes), `q=text`, `vista=targetes` i `recepta=id`.
+- **Preguntar a Gemini:** el botó «✦ Gemini ↗», al costat del títol de cada recepta, la copia al porta-retalls dins d'una plantilla de prompt i obre Gemini en una pestanya nova. Només cal enganxar-la i escriure la petició al final, en qualsevol idioma. La plantilla i la recepta es copien en l'idioma de la pàgina. No cal contrasenya ni fa servir la clau de l'API.
+- **Idiomes:** el selector de dalt (Català · English · 日本語) mostra la web i les receptes en anglès o en japonès (textos de la pàgina, etiquetes, títol, ingredients i elaboració), amb el nom original a sota. Els noms de les etiquetes són a `TAG_NAMES`, dins d'`index.html`; una etiqueta nova surt sense traduir fins que s'hi afegeix. Si una recepta encara no està traduïda, o s'ha editat des de llavors, se'n mostra el text original.
+- **Enllaços directes:** l'adreça recull l'idioma, els filtres, la cerca, la vista i la recepta oberta, i es pot copiar i enviar. Paràmetres: `lang=en` o `lang=ja`, `tags=japones,peix` (sense accents, separades per comes), `q=text`, `vista=targetes` i `recepta=id`.
 - **Mode admin** (botó de contrasenya):
   - **admin:** crear, editar, esborrar, canviar etiquetes i afegir etiquetes noves a la taxonomia.
   - **família:** només crear receptes noves.
@@ -43,9 +43,9 @@ Receptari familiar i personal: una web estàtica (GitHub Pages) amb buscador i f
 |---|---|
 | `index.html` | La web (HTML + CSS + JS en un sol fitxer) |
 | `receptes_index.json` | Les dades: totes les receptes i la taxonomia d'etiquetes |
-| `receptes_ja.json` | Traduccions al japonès, per `id` (les escriu l'Apps Script) |
+| `receptes_en.json`, `receptes_ja.json` | Traduccions a l'anglès i al japonès, per `id` (les manté al dia l'Apps Script) |
 | `apps-script/Code.gs` | Codi del backend (Google Apps Script) |
-| `apps-script/Traduccio.gs` | Traducció automàtica al japonès amb Gemini |
+| `apps-script/Traduccio.gs` | Traducció automàtica a l'anglès i al japonès amb Gemini |
 | `Docs/Reculls/` | Reculls originals en Word (Curs de RAMEN, Les receptes de l'àvia…) |
 | `Docs/Receptes/` | Receptes individuals en Word |
 | `Scripts/receptes_indexer.py` | Genera l'índex JSON a partir dels DOCX |
@@ -112,14 +112,14 @@ El codi és a `apps-script/Code.gs`. Està desplegat com a aplicació web i la U
 
 Després de canviar el codi cal fer **Implementa → Gestiona implementacions → Edita → Versió nova** perquè la URL publicada faci servir la versió nova.
 
-### Traducció al japonès
+### Traducció a l'anglès i al japonès
 
 `apps-script/Traduccio.gs` és un fitxer a part dins del mateix projecte d'Apps Script. Per posar-lo en marxa:
 
 1. A l'editor, **+ → Script**, anomena'l `Traduccio` i enganxa-hi el contingut del fitxer.
 2. Executa una vegada `activarTraduccio` i accepta els permisos. No cal fer cap implementació nova.
 
-A partir d'aquí, `translatePending` s'executa cada hora: tradueix les receptes noves o editades, treu les esborrades i desa `receptes_ja.json` a GitHub i a Drive. Si no hi ha res pendent, no crida Gemini. Si s'acaba la quota, desa el que ha fet i continua a l'hora següent.
+A partir d'aquí, `translatePending` s'executa cada hora: tradueix les receptes noves o editades, treu les esborrades i desa `receptes_en.json` i `receptes_ja.json` a GitHub i a Drive. Si no hi ha res pendent, no crida Gemini. Si s'acaba la quota, desa el que ha fet i continua a l'hora següent.
 
 ## Munta la teva pròpia versió
 
