@@ -961,17 +961,52 @@
 
         // ---------------- Copiar i preguntar a Gemini ----------------
 
-        function recipeToText(r) {
-            const parts = [r.name];
-            if ((r.ingredients || []).length) parts.push('Ingredients:\n' + r.ingredients.map(i => '- ' + i).join('\n'));
-            if (r.instructions) parts.push('Elaboració:\n' + r.instructions);
-            const url = normalizeUrl(r.url);
-            if (url) parts.push('Recepta original: ' + url);
-            return parts.join('\n\n') + '\n\n';   // línia en blanc final per escriure-hi la pregunta
+        // Passos de l'elaboració, sense numeració ni vinyetes. Separa per línies i, si una
+        // línia porta tots els passos seguits ("1. … 2. … 3. …"), també per número.
+        function recipeSteps(instructions) {
+            const steps = [];
+            String(instructions || '').split('\n').forEach(line => {
+                let rest = line.trim();
+                if (/^1[.)]/.test(rest)) {
+                    for (let n = 2; ; n++) {
+                        const m = rest.match(new RegExp('[.!?:;)]\\s+(?=' + n + '[.)][-\\s])'));
+                        if (!m) break;
+                        steps.push(rest.slice(0, m.index + 1));
+                        rest = rest.slice(m.index + m[0].length);
+                    }
+                }
+                steps.push(rest);
+            });
+            return steps.map(t => t.replace(/^(\d+[.)](-\s*|\s+)|[-•*]\s+)/, '').trim()).filter(t => t);
         }
 
-        // Còpia síncrona: ha d'acabar abans que la pestanya de Gemini prengui el focus.
-        function copySync(text) {
+        // Plantilla que es copia per a Gemini. Acaba oberta perquè l'usuari hi escrigui la petició.
+        function buildGeminiPrompt(r) {
+            const bullet = t => '- ' + t;
+            const ingredients = (r.ingredients || []).map(t => t.replace(/^[-•*]\s+/, '').trim()).filter(t => t);
+            const tags = orderTags(r.tags || []);
+
+            const head = [r.name];
+            if (r.servings) head.push('Racions: ' + r.servings);
+            if (tags.length) head.push('Notes/Etiquetes: ' + tags.join(', '));
+
+            const blocks = [head.join('\n')];
+            if (ingredients.length) blocks.push('Ingredients:\n' + ingredients.map(bullet).join('\n'));
+            blocks.push('Elaboració:\n' + recipeSteps(r.instructions).map(bullet).join('\n'));
+
+            return 'Actua com a assistent de cuina basant-te en aquesta recepta.\n'
+                + 'Respecta les quantitats i la base original tret que et demani canviar-les.\n'
+                + 'Respon en l\'idioma en què et faci la pregunta final (si et pregunto en japonès, respon en japonès).\n\n'
+                + '---\n' + blocks.join('\n\n') + '\n---\n\n'
+                + 'La meva petició és: ';
+        }
+
+        // Còpia al porta-retalls; si l'API no hi és o falla, ho prova amb un <textarea> temporal.
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) { /* sense HTTPS, sense permís o navegador antic */ }
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.readOnly = true;
@@ -980,26 +1015,22 @@
             ta.focus({ preventScroll: true });
             ta.setSelectionRange(0, text.length);
             let ok = false;
-            try { ok = document.execCommand('copy'); } catch (e) { /* es prova amb navigator.clipboard */ }
+            try { ok = document.execCommand('copy'); } catch (e) { /* ok es queda a false */ }
             ta.remove();
             return ok;
         }
 
-        // L'enllaç obre Gemini tot sol; aquí només es copia la recepta abans.
+        // Primer copia i després obre: si la pestanya nova prengués el focus abans, la còpia fallaria.
         async function askGemini(e, id) {
+            e.preventDefault();
             const r = allRecipes.find(x => x.id === id);
             if (!r) return;
-            const text = recipeToText(r);
-            if (copySync(text)) { toast('Recepta copiada. Enganxa-la a Gemini.'); return; }
-            e.preventDefault();
-            try {
-                await navigator.clipboard.writeText(text);
-            } catch (err) {
-                toast('No s\'ha pogut copiar la recepta.', false);
+            if (!await copyText(buildGeminiPrompt(r))) {
+                toast('No s\'ha pogut copiar la recepta. Torna-ho a provar.', false);
                 return;
             }
-            toast('Recepta copiada. Enganxa-la a Gemini.');
-            window.open(GEMINI_URL, '_blank', 'noopener');
+            toast('Recepta copiada! Enganxa-la a Gemini i escriu la teva pregunta al final.');
+            window.open(GEMINI_URL, '_blank', 'noopener,noreferrer');
         }
 
         // ---------------- Admin: mode ----------------

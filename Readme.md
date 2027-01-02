@@ -29,7 +29,7 @@ Receptari familiar i personal: una web estàtica (GitHub Pages) amb buscador i f
 
 - Cerca per text (amb una ✕ per esborrar-la) i filtres per etiquetes, agrupats per eixos.
 - Vista compacta (per defecte) o vista de targetes. En clicar una recepta de la compacta se n'obre la targeta.
-- **Preguntar a Gemini:** el botó «✦ Gemini ↗», al costat del títol de cada recepta, la copia sencera al porta-retalls i obre Gemini en una pestanya nova, a punt per enganxar-la i comentar-la. No cal contrasenya ni fa servir la clau de l'API.
+- **Preguntar a Gemini:** el botó «✦ Gemini ↗», al costat del títol de cada recepta, la copia al porta-retalls dins d'una plantilla de prompt i obre Gemini en una pestanya nova. Només cal enganxar-la i escriure la petició al final, en qualsevol idioma. No cal contrasenya ni fa servir la clau de l'API.
 - **Mode admin** (botó de contrasenya):
   - **admin:** crear, editar, esborrar, canviar etiquetes i afegir etiquetes noves a la taxonomia.
   - **família:** només crear receptes noves.
